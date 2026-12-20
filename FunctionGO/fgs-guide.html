@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FunctionGO-Script（FGS）入门手册</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --ink-2:#4b5563; --ink-3:#7b8794;
+    --line:#e3e8ef; --accent:#1a6fd4; --accent-soft:#e8f1fc; --accent-ink:#124b93;
+    --green:#0f8a5f; --green-soft:#e6f6ef; --amber:#b26a00; --amber-soft:#fff5e3;
+    --red:#c0392b; --red-soft:#fdecea; --code-bg:#0f172a; --code-ink:#e6edf7;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.85 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 80px}
+  .hero{
+    background:linear-gradient(135deg,#1a6fd4,#2f8ee0 55%,#43a5e8);
+    color:#fff;border-radius:18px;padding:34px 30px 30px;box-shadow:0 14px 34px rgba(26,111,212,.22);
+  }
+  .hero .kicker{font-size:13px;letter-spacing:.18em;opacity:.85;text-transform:uppercase}
+  .hero h1{margin:8px 0 6px;font-size:30px;line-height:1.3}
+  .hero p{margin:0;font-size:15px;opacity:.94;max-width:720px}
+  .hero .tagbar{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .hero .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:12.5px}
+
+  h2{font-size:22px;margin:42px 0 12px;padding-left:12px;border-left:4px solid var(--accent);line-height:1.4}
+  h3{font-size:17px;margin:24px 0 8px;color:var(--accent-ink)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:24px}
+  li{margin:5px 0}
+  strong{color:var(--ink)}
+  a{color:var(--accent)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 2px 8px rgba(31,41,55,.035)}
+  .paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:16px 0}
+  .path{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative}
+  .path .num{
+    position:absolute;top:-10px;left:14px;width:24px;height:24px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(26,111,212,.35);
+  }
+  .path b{display:block;margin-top:6px;font-size:14.5px}
+  .path span{display:block;color:var(--ink-2);font-size:13.5px;line-height:1.7}
+
+  .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px}
+  .toc a{display:block;padding:5px 8px;border-radius:7px;color:var(--ink-2);text-decoration:none;font-size:14px;border-bottom:1px dashed transparent}
+  .toc a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+  .toc .n{color:var(--accent);font-weight:700;margin-right:6px}
+
+  code{
+    font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+    background:#eef2f7;color:#0f3f74;border-radius:5px;padding:1px 6px;font-size:13.5px;
+  }
+  pre{
+    margin:10px 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;
+    padding:14px 16px;overflow:auto;font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:14px;line-height:1.85;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:14px}
+  pre .cmt{color:#8fa3bf}
+  pre .num2{color:#ffd479}
+  pre .var{color:#7ee0b8}
+
+  .note,.tip,.warn{border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14.5px;line-height:1.8}
+  .note{background:var(--accent-soft);border:1px solid #cfe2f9;color:#174a82}
+  .tip{background:var(--green-soft);border:1px solid #c7ecdb;color:#0b5f43}
+  .warn{background:var(--amber-soft);border:1px solid #f4dfb3;color:#7a4b00}
+  .note b,.tip b,.warn b{display:block;margin-bottom:2px}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(31,41,55,.05)}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f1f5fa;color:var(--ink-2);font-weight:700;font-size:13.5px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code{white-space:nowrap}
+
+  .example{border-left:4px solid var(--green);background:#f7fdfa;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0}
+  .example .label{display:inline-block;background:var(--green);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 10px;margin-bottom:6px}
+  .example p{margin:4px 0;font-size:14.5px}
+
+  .steps{counter-reset:step;list-style:none;padding-left:0}
+  .steps>li{position:relative;padding:10px 0 10px 44px;border-bottom:1px dashed var(--line)}
+  .steps>li:last-child{border-bottom:none}
+  .steps>li::before{
+    counter-increment:step;content:counter(step);
+    position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:13.5px;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+  details summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:14.5px}
+  details summary::marker{color:var(--accent)}
+  details p{margin:8px 0 2px;color:var(--ink-2);font-size:14px}
+  details code{font-size:13px}
+
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;color:var(--ink-3);font-size:13px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+  .footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;text-align:center}
+
+  @media (max-width:640px){
+    .wrap{padding:16px 14px 60px}
+    .hero{padding:26px 18px;border-radius:14px}
+    .hero h1{font-size:23px}
+    body{font-size:15px}
+    h2{font-size:19px}
+    th,td{padding:8px 9px}
+  }
+  @media print{
+    body{background:#fff}
+    .hero{background:#1a6fd4 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .card,.path,details{box-shadow:none}
+    h2{page-break-after:avoid}
+    pre{background:#f3f6fa;color:#111}
+    pre code{color:#111}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">FunctionGO · 教学手册</div>
+    <h1>FGS 脚本入门：让图像自己动起来</h1>
+    <p>FGS 是 FunctionGO-Script 的简称，是 FunctionGO 里用来“自动改变参数”的小工具。写几行简单的字，函数图像就会跟着自动变化，适合课堂演示、学生自主探究和作业讲解。</p>
+    <div class="tagbar">
+      <span class="tag">零基础可读</span>
+      <span class="tag">5 分钟上手</span>
+      <span class="tag">面向师生</span>
+      <span class="tag">含课堂示例与练习</span>
+    </div>
+  </header>
+
+  <h2 id="enter">怎样打开这份手册</h2>
+  <p>有三种方式可以随时进入本手册，任选一种即可：</p>
+  <div class="paths">
+    <div class="path">
+      <span class="num">1</span>
+      <b>从「设置」进入</b>
+      <span>点击页面右上角的 <strong>设置</strong> 按钮，在设置浮窗底部点击 <strong>学习脚本</strong>。</span>
+    </div>
+    <div class="path">
+      <span class="num">2</span>
+      <b>从「帮助」进入</b>
+      <span>点击顶部导航栏的 <strong>帮助</strong> 按钮，在下拉菜单中点击 <strong>学习脚本</strong>。</span>
+    </div>
+    <div class="path">
+      <span class="num">3</span>
+      <b>从「脚本」页进入</b>
+      <span>点击左侧 <strong>脚本</strong> 标签，再点击脚本编辑区右上角的 <strong>?</strong> 小按钮。</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>先看目录，按需跳转</b>
+    <div class="toc" style="margin-top:10px">
+      <a href="#what"><span class="n">1</span>FGS 是什么</a>
+      <a href="#ui"><span class="n">2</span>认识脚本编辑区</a>
+      <a href="#first"><span class="n">3</span>第一条脚本</a>
+      <a href="#syntax"><span class="n">4</span>五种常用写法</a>
+      <a href="#rules"><span class="n">5</span>三条小规矩</a>
+      <a href="#freq"><span class="n">6</span>调节快慢</a>
+      <a href="#play"><span class="n">7</span>播放面板</a>
+      <a href="#errors"><span class="n">8</span>常见报错</a>
+      <a href="#practice"><span class="n">9</span>课堂小练习</a>
+      <a href="#faq"><span class="n">10</span>常见问题</a>
+      <a href="#cheat"><span class="n">11</span>速查小抄</a>
+    </div>
+  </div>
+
+  <h2 id="what">1. FGS 是什么</h2>
+  <p>平时画函数图像时，参数（比如 <code>a</code>、<code>b</code>）的值要靠我们手动拖动滑块。想让学生看清“斜率变大时直线怎么转”，就得不停拖滑块，很麻烦。</p>
+  <p>FGS 就像给参数装了一个<strong>会自动报数的小闹钟</strong>：每隔一小段时间，它按你写的规则把参数改成新的值，图像于是自己动起来。你只需要写清楚“每个参数怎么变”。</p>
+
+  <div class="example">
+    <span class="label">课堂例子</span>
+    <p><strong>数学课：</strong>画 <code>f(x)=a*x</code>，让 <code>a</code> 在 0 到 5 之间来回变化，学生就能连续看到“直线绕原点转动”。</p>
+    <p><strong>物理课：</strong>画 <code>s=v*t</code>，让速度 <code>v</code> 慢慢增加，学生能直观看到图像倾斜程度变大。</p>
+  </div>
+
+  <div class="tip">
+    <b>一句话理解</b>
+    脚本只负责“改参数的值”，图像怎么画、函数怎么写，仍然用你熟悉的函数输入框完成。
+  </div>
+
+  <h2 id="ui">2. 认识脚本编辑区</h2>
+  <p>点击左侧边栏的 <strong>脚本</strong> 标签，就能看到脚本编辑区。它由四部分组成：</p>
+  <table>
+    <tr><th>位置</th><th>作用</th></tr>
+    <tr><td>顶部一排小按钮</td><td>预设模板，像填空题一样填数字，点 <strong>填充</strong> 自动生成一行代码</td></tr>
+    <tr><td>中间大文本框</td><td>写脚本的地方，左侧灰色数字是行号</td></tr>
+    <tr><td>底部状态文字</td><td>告诉你“语法正常 · 5 Hz”或者哪一行写错了</td></tr>
+    <tr><td>右下角 <strong>保存</strong> 按钮</td><td>把脚本记到当前工程里；有错误时会变灰、点不动</td></tr>
+  </table>
+
+  <p><strong>写错的行会变成红色。</strong>鼠标移到灰色的保存按钮上，会弹出具体原因，比如“第 2 行：「e」是数学常数或保留字，不能作为参数”。</p>
+
+  <div class="note">
+    <b>小提示</b>
+    空格、缩进、空行都不会报错。写成 <code>a += 1 ( 0 &lt;-&gt; 5 )</code> 和 <code>a+=1(0&lt;-&gt;5)</code> 效果完全一样，怎么顺手怎么来。
+  </div>
+
+  <h3>给脚本写说明（中文注释）</h3>
+  <p>如果一行<strong>从头到尾都是中文</strong>，程序会自动把它当成注释跳过：既不执行，也不报错。可以放心在脚本里写“这一步让斜率变大”这样的说明，方便学生看懂每一步。</p>
+<pre><code><span class="cmt">先让频率变成每秒 5 次</span>
+<span class="var">#f</span>=<span class="num2">5</span>
+<span class="cmt">让 a 在 0 到 5 之间来回走动</span>
+<span class="var">a</span>+=<span class="num2">1</span>(<span class="num2">0</span>&lt;-&gt;<span class="num2">5</span>)</code></pre>
+  <div class="warn">
+    <b>注意</b>
+    中文和指令<strong>混在同一行</strong>（例如 <code>a+=1(0&lt;-&gt;5) 每秒一次</code>）不会被当成注释，这一行会按指令检查并提示错误。说明请单独占一行。
+  </div>
+
+  <h2 id="first">3. 第一条脚本：让直线转起来</h2>
+  <p>我们用最常见的例子：<code>f(x)=a*x</code>，让斜率 <code>a</code> 从 0 到 5 来回变化。</p>
+
+  <ol class="steps">
+    <li>打开左侧 <strong>函数</strong> 标签，在输入框里写 <code>f(x)=a*x</code>，点击 <strong>绘制</strong>。此时会出现参数 <code>a</code> 的滑块。</li>
+    <li>切到 <strong>脚本</strong> 标签，在编辑区输入下面这一行：<br><code>a+=1(0&lt;-&gt;5)</code></li>
+    <li>看底部状态变成 <strong>语法正常 · 1 Hz</strong>，点击右下角 <strong>保存</strong>，出现“脚本已保存”。</li>
+    <li>点击画布左上角浮动小面板里的 <strong>▶ 播放</strong> 按钮，按钮变成暂停图标，面板文字显示“运行中”。</li>
+    <li>回到 <strong>函数</strong> 标签观察：滑块 a 的数值会 1、2、3、4、5、4、3……来回跳动，直线跟着转动。</li>
+  </ol>
+
+  <div class="example">
+    <span class="label">完整脚本</span>
+<pre><code><span class="cmt">每秒跑 5 次，动作更顺滑</span>
+<span class="var">#f</span>=<span class="num2">5</span>
+<span class="cmt">a 每次加 1，在 0 和 5 之间来回</span>
+<span class="var">a</span>+=<span class="num2">1</span>(<span class="num2">0</span>&lt;-&gt;<span class="num2">5</span>)</code></pre>
+  </div>
+
+  <h2 id="syntax">4. 五种常用写法</h2>
+  <p>学会下面五种，就够日常教学使用了。</p>
+
+  <table>
+    <tr><th>写法</th><th>意思</th><th>课堂用途举例</th></tr>
+    <tr>
+      <td><code>#f=5</code></td>
+      <td>设置每秒运行 5 次（频率）</td>
+      <td>讲抛物线时想让动画慢一点，改成 <code>#f=0.5</code></td>
+    </tr>
+    <tr>
+      <td><code>a+=1(0&lt;-&gt;5)</code></td>
+      <td>a 每次加 1，到 5 后往回走，在 0 到 5 之间往复</td>
+      <td>斜率、振幅、开口大小的连续变化</td>
+    </tr>
+    <tr>
+      <td><code>b-=2(-&gt;5)</code></td>
+      <td>b 每次变化 2，一直走到 5 就停住</td>
+      <td>温度从 20 降到 5、速度增加到某个值</td>
+    </tr>
+    <tr>
+      <td><code>c=b*1.5</code></td>
+      <td>每一轮都重新计算：c 等于 b 的 1.5 倍</td>
+      <td>单位换算、按比例折算</td>
+    </tr>
+    <tr>
+      <td><code>d=5</code></td>
+      <td>把 d 固定成 5</td>
+      <td>固定某个常量参与其他计算</td>
+    </tr>
+  </table>
+
+  <h3>关于 <code>+=</code> 和 <code>-=</code></h3>
+  <p>只要后面带了范围，<code>+=</code> 和 <code>-=</code> 的作用是一样的，都是“朝目标方向变化”，方向由两个数字谁大谁小决定。比如 b 现在是 3，写 <code>b-=2(-&gt;5)</code>，它其实是往上加 2，先到 5，然后停住。</p>
+
+  <div class="example">
+    <span class="label">课堂例子</span>
+    <p><strong>弹簧振子：</strong>让位移在 -3 到 3 之间往复：<code>s+=1(-3&lt;-&gt;3)</code>，配合 <code>g(x)=s*sin(x)</code> 演示振幅变化。</p>
+    <p><strong>单位换算：</strong><code>c=b*1.5</code>，b 变化时 c 自动同步，学生能同时看到两组数值。</p>
+  </div>
+
+  <div class="note">
+    <b>先后顺序很重要</b>
+    <code>c=b*1.5</code> 里的 <code>b</code> 必须在<strong>前面几行</strong>已经出现过（脚本里定义过，或者函数里已经有参数 b）。写在后面会提示“变量 b 尚未定义”。
+  </div>
+
+  <h2 id="rules">5. 三条小规矩</h2>
+  <table>
+    <tr><th>规矩</th><th>说明</th><th>正确 / 错误写法</th></tr>
+    <tr>
+      <td>参数名只能是一个字母</td>
+      <td>和函数里的参数写保持一致，用小写字母最方便</td>
+      <td><code>a</code> ✅　　<code>ab</code> ❌</td>
+    </tr>
+    <tr>
+      <td>专用名字不能拿来当参数</td>
+      <td><code>e</code>、<code>pi</code>、<code>x</code>、<code>y</code>、<code>t</code> 是数学里的常数或坐标名，不能改</td>
+      <td><code>a+=1(0&lt;-&gt;5)</code> ✅　　<code>e+=1</code> ❌</td>
+    </tr>
+    <tr>
+      <td>每个字母只能定义一次</td>
+      <td>同一个参数不能既“往复”又“等于某个式子”</td>
+      <td><code>a=3</code> 后再写 <code>a+=1(0&lt;-&gt;5)</code> ❌</td>
+    </tr>
+  </table>
+
+  <div class="warn">
+    <b>容易混淆的地方</b>
+    <code>x</code>、<code>y</code> 是图像的横纵坐标，所以不能当参数；<code>t</code> 也是保留名。想表达“时间”，可以改用 <code>k</code>、<code>m</code> 这类字母。
+  </div>
+
+  <h2 id="freq">6. 调节快慢：<code>#f</code></h2>
+  <p><code>#f</code> 是频率，表示<strong>每秒执行几次</strong>。不写就默认每秒 1 次。</p>
+  <table>
+    <tr><th>写法</th><th>效果</th><th>适合场景</th></tr>
+    <tr><td><code>#f=5</code></td><td>每秒 5 次</td><td>常规动画，动作比较顺</td></tr>
+    <tr><td><code>#f=0.1</code></td><td>每 10 秒 1 次</td><td>想让学生逐个数值观察、记笔记</td></tr>
+    <tr><td><code>#f=10</code></td><td>每秒 10 次</td><td>快速演示变化趋势</td></tr>
+  </table>
+  <p>频率可以写小数，范围是每秒 0.01 到 30 次。一个脚本里只能写一次 <code>#f</code>，而且它不影响别的行，只决定快慢。</p>
+
+  <div class="tip">
+    <b>课堂小技巧</b>
+    讲解时先用 <code>#f=1</code> 慢慢跑，学生看清每一步；讲完再改成 <code>#f=10</code> 看整体效果。
+  </div>
+
+  <h2 id="play">7. 播放面板怎么用</h2>
+  <p>画布左上角有一个标着“脚本”的小浮动面板，旁边是播放按钮。它有三个状态：</p>
+  <table>
+    <tr><th>按钮样子</th><th>现在的状态</th><th>点一下会怎样</th></tr>
+    <tr><td>▶ 播放箭头</td><td>还没开始</td><td>开始运行，参数按脚本变化</td></tr>
+    <tr><td>⏸ 暂停</td><td>正在运行</td><td>停止，并让参数<strong>回到点击播放前的数值</strong>（称为“归零”）</td></tr>
+    <tr><td>⏹ 方块</td><td>已归零</td><td>从刚才的起点重新开始运行</td></tr>
+  </table>
+
+  <div class="note">
+    <b>为什么暂停后数值会变回去</b>
+    “归零”是为了方便反复演示：每次都从同样的起点开始，对比起来更清楚。暂停后的数值还会自动保存到工程里。
+  </div>
+  <p>面板左边有一排小点，按住可以把它拖到画布任意位置，避免挡住图像。切到 GGB 模式时脚本会自动停止并归零。</p>
+
+  <h2 id="errors">8. 常见报错与解决办法</h2>
+  <table>
+    <tr><th>你看到的提示</th><th>原因</th><th>怎么改</th></tr>
+    <tr><td>「e」是数学常数或保留字</td><td>用了不能改的名字</td><td>把 <code>e</code> 换成 <code>a</code>、<code>k</code> 等字母</td></tr>
+    <tr><td>参数名只能是单个字母</td><td>写了两个字母以上</td><td><code>ab=1</code> 改成 <code>a=1</code></td></tr>
+    <tr><td>递增/递减需要范围</td><td><code>+=</code> 后面没写括号</td><td>改成 <code>a+=1(0&lt;-&gt;5)</code></td></tr>
+    <tr><td>往返范围的下限必须小于上限</td><td>括号里两个数写反了</td><td><code>(5&lt;-&gt;0)</code> 改成 <code>(0&lt;-&gt;5)</code></td></tr>
+    <tr><td>变量 b 尚未定义</td><td>先用了后定义，或 b 根本不存在</td><td>把定义 b 的行挪到前面，或先创建参数 b</td></tr>
+    <tr><td>参数 a 已在之前定义</td><td>同一个字母写了两行</td><td>删掉其中一行</td></tr>
+    <tr><td>频率必须是数字 / 频率需在范围内</td><td><code>#f</code> 后面不是数字或太大太小</td><td>写 <code>#f=5</code> 这样 0.01 到 30 之间的数字</td></tr>
+    <tr><td>保存按钮是灰的</td><td>脚本里有错误，或还没写内容</td><td>看红色行号对应的问题；鼠标悬停按钮可看原因</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>播放没反应？</b>
+    先确认脚本已经 <strong>保存</strong>。运行时使用的是“最近一次保存成功”的内容，没保存的修改不会生效。
+  </div>
+
+  <h2 id="practice">9. 三个课堂小练习</h2>
+  <p>建议学生先照着写，再自己改数字观察区别。</p>
+
+  <h3>练习一：让斜率在 0 到 3 之间往复</h3>
+  <p>先画 <code>f(x)=a*x</code>，脚本写：</p>
+<pre><code><span class="var">#f</span>=<span class="num2">3</span>
+<span class="var">a</span>+=<span class="num2">1</span>(<span class="num2">0</span>&lt;-&gt;<span class="num2">3</span>)</code></pre>
+  <p>观察：直线转到最陡后会自动回摆。把 3 改成 6，再看看有什么不同。</p>
+
+  <h3>练习二：让参数从 5 慢慢降到 0</h3>
+  <p>先画 <code>f(x)=b*x</code>，在参数区把 <code>b</code> 的滑块拖到 5，然后脚本写：</p>
+<pre><code><span class="var">#f</span>=<span class="num2">2</span>
+<span class="var">b</span>-=<span class="num2">1</span>(-&gt;<span class="num2">0</span>)</code></pre>
+  <p>观察：b 从 5 一路减小到 0 后停住，直线逐渐变平。把目标 0 改成 2，可以只降到 2。</p>
+
+  <h3>练习三：让 c 始终是 b 的 1.5 倍</h3>
+<pre><code><span class="var">c</span>=<span class="var">b</span>*<span class="num2">1.5</span></code></pre>
+  <p>注意这一行要写在定义 b 的那一行<strong>后面</strong>。再画 <code>h(x)=c</code>，学生就能同时看到 b、c 两个数值和两条水平线的位置关系。</p>
+
+  <h2 id="faq">10. 常见问题快速解答</h2>
+
+  <details>
+    <summary>脚本保存后，关掉页面还在吗？</summary>
+    <p>在的。脚本会跟着工程一起保存，下次打开同一个工程会自动恢复，包括播放面板的位置。</p>
+  </details>
+
+  <details>
+    <summary>脚本会不会改坏我画好的函数？</summary>
+    <p>不会。脚本只改变参数的值，函数本身的结构不动。停止运行后参数会回到起点。</p>
+  </details>
+
+  <details>
+    <summary>为什么 c 的数值比滑块最大值还大？</summary>
+    <p>计算出来的值可能超出滑块显示范围，比如 b=5 时 c=7.5，而滑块默认最大是 5。数值本身是正确的，只是滑块手柄会停在最右边。</p>
+  </details>
+
+  <details>
+    <summary>为什么参数没有自动出现？</summary>
+    <p>参数会在脚本<strong>保存成功</strong>后自动创建并显示在“函数”标签的滑块区。如果保存按钮是灰的，说明还有错误没改完。</p>
+  </details>
+
+  <details>
+    <summary>同一个字母能不能既往复又参与计算？</summary>
+    <p>不能。一个字母只能定义一次。如果需要“先变化、再被使用”，可以另取一个字母，例如 <code>a+=1(0&lt;-&gt;5)</code> 后面写 <code>c=a*2</code>。</p>
+  </details>
+
+  <details>
+    <summary>能不能写中文变量名或两个字母的名字？</summary>
+    <p>暂时不行。为了和函数表达式保持一致，参数名限定为一个英文字母。</p>
+  </details>
+
+  <details>
+    <summary>能不能让脚本在打开页面时自动开始？</summary>
+    <p>不会自动开始。需要手动点击播放箭头，这样课堂上更容易控制节奏。</p>
+  </details>
+
+  <details>
+    <summary>能在脚本里写中文说明吗？</summary>
+    <p>可以。整行都是中文的内容会被自动当成注释跳过。但如果中文和指令写在同一行，比如 <code>a+=1(0&lt;-&gt;5) 每秒一次</code>，这一行会按指令检查并报错，所以说明要单独写一行。</p>
+  </details>
+
+  <details>
+    <summary>手机上能用吗？</summary>
+    <p>可以。脚本编辑区支持触屏输入，播放面板可以拖动；竖屏时建议把播放面板拖到不挡图像的位置。</p>
+  </details>
+
+  <h2 id="cheat">11. 速查小抄</h2>
+  <div class="card">
+<pre><code><span class="cmt">每秒运行 5 次，也可以写 0.5 或 10</span>
+<span class="var">#f</span>=<span class="num2">5</span>
+
+<span class="cmt">让 a 每次加 1，在 0 和 5 之间来回</span>
+<span class="var">a</span>+=<span class="num2">1</span>(<span class="num2">0</span>&lt;-&gt;<span class="num2">5</span>)
+
+<span class="cmt">让 b 每次变化 2，到 5 停止</span>
+<span class="var">b</span>-=<span class="num2">2</span>(-&gt;<span class="num2">5</span>)
+
+<span class="cmt">每轮重新计算，c 是 b 的 1.5 倍</span>
+<span class="var">c</span>=<span class="var">b</span>*<span class="num2">1.5</span>
+
+<span class="cmt">把 d 固定成 5</span>
+<span class="var">d</span>=<span class="num2">5</span></code></pre>
+    <div class="legend">
+      <span><i style="background:#7ee0b8"></i>参数名</span>
+      <span><i style="background:#ffd479"></i>数字</span>
+      <span><i style="background:#8fa3bf"></i>说明文字（中文整行会自动忽略）</span>
+    </div>
+  </div>
+
+  <div class="tip">
+    <b>最后一句</b>
+    先写一行最简单的 <code>a+=1(0&lt;-&gt;5)</code>，看到图像动起来，再慢慢加别的行。FGS 不需要背语法，多试几次就熟了。
+  </div>
+
+  <div class="footer">
+    FunctionGO-Script（FGS）入门手册 · 面向学生与教师 · 可在设置、帮助（如有）或脚本页右上角随时打开
+  </div>
+</div>
+</body>
+</html>

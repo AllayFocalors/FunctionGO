@@ -1,3 +1,5 @@
 /geogebra/
 /.screenshots/
 /.trae/
+!index.html
+/.trae-html-share-packages/
