@@ -3947,6 +3947,12 @@ function niceGridStep(scale) {
 }
 
 function tickText(v, step) {
+  if (!Number.isFinite(v)) return '—';
+  if (v === 0) return '0';
+  /* 极大 / 极小刻度用科学计数法，保证深度缩放下坐标值仍可读 */
+  if (Math.abs(v) >= 1e7 || Math.abs(v) < 1e-4) {
+    return Number(v.toPrecision(4)).toExponential().replace('e+', 'e');
+  }
   const dec = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
   let s = v.toFixed(dec);
   if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
@@ -4645,8 +4651,10 @@ function zoomAt(px, py, factorX, factorY) {
   if (factorY == null) factorY = factorX;
   const wx = worldX(px);
   const wy = worldY(py);
-  const nx = clamp(view.scaleX * factorX, 4, 900);
-  const ny = clamp(view.scaleY * factorY, 4, 900);
+  /* 缩放不设上下限：仅阻止 0 / Infinity 等非法值（浮点精度极限内可无限放大缩小） */
+  const nx = view.scaleX * factorX;
+  const ny = view.scaleY * factorY;
+  if (!Number.isFinite(nx) || !Number.isFinite(ny) || nx <= 0 || ny <= 0) return;
   if (nx === view.scaleX && ny === view.scaleY) return;
   view.scaleX = nx;
   view.scaleY = ny;
