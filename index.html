@@ -1,0 +1,4549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>皆生函数 FunctionGo · 函数与图像</title>
+<style>
+  :root{
+    --bg:#e9ecef;
+    --paper:#ffffff;
+    --panel:#f6f7f8;
+    --ink:#1f2328;
+    --ink-2:#59616b;
+    --ink-3:#8b939c;
+    --line:#e2e6ea;
+    --line-strong:#cdd4db;
+    --accent:#1a6fd4;
+    --accent-strong:#1557b0;
+    --accent-soft:#e9f2fd;
+    --danger:#c8392f;
+    --shadow:0 8px 24px rgba(23,43,77,.10);
+    --math:"Cambria Math","Latin Modern Math","STIX Two Math","Times New Roman",serif;
+    --ui:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--ui);font-size:14px;
+    display:flex;flex-direction:column;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  ::selection{background:#cfe3fb}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    height:54px;flex:0 0 54px;display:flex;align-items:center;gap:14px;
+    padding:0 18px;background:rgba(255,255,255,.94);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(10px);position:relative;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{
+    width:31px;height:31px;border-radius:9px;flex:0 0 auto;
+    background:linear-gradient(145deg,#2f84ec,#1450a8);
+    color:#fff;font-family:var(--math);font-size:20px;font-style:italic;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(26,111,212,.35), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .brand-title{font-size:14.5px;font-weight:650;letter-spacing:.01em;line-height:1.2;white-space:nowrap}
+  .brand-sub{font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;margin-top:2px;white-space:nowrap}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .btn{
+    height:32px;padding:0 11px;border-radius:8px;font-size:12.5px;color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s;
+  }
+  .btn:hover{background:#f0f2f4;color:var(--ink)}
+  .btn svg{width:14px;height:14px}
+  .btn.ghost{border:1px solid transparent}
+  .btn.primary-ghost{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+  .btn.primary-ghost:hover{background:#dcebfc}
+  .menu-wrap{position:relative}
+  .menu{
+    position:absolute;right:0;top:38px;min-width:172px;background:#fff;
+    border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
+    padding:5px;display:none;z-index:50;
+  }
+  .menu.open{display:block;animation:pop .14s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .menu button{
+    width:100%;text-align:left;padding:8px 10px;border-radius:7px;font-size:12.5px;
+    color:var(--ink-2);display:flex;align-items:center;gap:9px;
+  }
+  .menu button:hover{background:#f3f5f7;color:var(--ink)}
+  .menu svg{width:15px;height:15px;color:var(--ink-3)}
+
+  /* ---------- 主体 ---------- */
+  .app{flex:1;display:flex;min-height:0;position:relative;--panel-w:352px;--slider-h:180px}
+  .panel{
+    width:var(--panel-w);flex:0 0 var(--panel-w);min-height:0;background:var(--panel);
+    border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;
+  }
+  .splitter{position:relative;z-index:8;background:transparent;touch-action:none;flex:0 0 auto}
+  .splitter::after{
+    content:"";position:absolute;background:var(--line);opacity:0;transition:opacity .15s,background .15s;
+  }
+  .splitter:hover::after,.splitter.dragging::after{opacity:1;background:var(--accent)}
+  .splitter-v{width:6px;cursor:col-resize}
+  .splitter-v::after{inset:0 2px}
+  .splitter-h{height:6px;cursor:row-resize}
+  .splitter-h::after{inset:2px 0}
+  .panel-head{
+    height:43px;flex:0 0 43px;display:flex;align-items:center;gap:8px;
+    padding:0 14px;border-bottom:1px solid var(--line);
+  }
+  .panel-title{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--ink-2)}
+  .count{
+    min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#e8ebee;
+    color:var(--ink-3);font-size:10.5px;font-weight:600;display:inline-flex;
+    align-items:center;justify-content:center;
+  }
+  .panel-head .spacer{flex:1}
+  .icon-btn{
+    width:27px;height:27px;border-radius:7px;display:inline-flex;align-items:center;
+    justify-content:center;color:var(--ink-3);transition:background .15s,color .15s;
+  }
+  .icon-btn:hover{background:#e9ecef;color:var(--ink)}
+  .icon-btn:disabled{opacity:.32;cursor:default;background:none}
+  .icon-btn svg{width:15px;height:15px}
+
+  .object-list{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+  .object-list > *{flex:0 0 auto}
+  .object-list::-webkit-scrollbar,.slider-list::-webkit-scrollbar{width:9px}
+  .object-list::-webkit-scrollbar-thumb,.slider-list::-webkit-scrollbar-thumb{
+    background:#cfd5db;border-radius:5px;border:2px solid var(--panel);
+  }
+  .obj{
+    background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 9px 8px 10px;
+    cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;
+    position:relative;overflow:hidden;
+  }
+  .obj:hover{border-color:var(--line-strong);box-shadow:0 2px 7px rgba(23,43,77,.06)}
+  .obj.selected{border-color:#b9d4f2;background:#fbfdff;box-shadow:inset 3px 0 0 var(--accent)}
+  .obj.hidden-obj{opacity:.52}
+  .obj-line{display:flex;align-items:flex-start;gap:7px;min-width:0}
+  .obj-color{
+    width:8px;height:8px;border-radius:50%;flex:0 0 8px;margin-top:6px;
+    box-shadow:0 0 0 2px #fff;
+  }
+  .obj-text{flex:1;min-width:0;padding-right:2px}
+  .eq{
+    font-family:var(--math);font-size:14.5px;line-height:1.4;word-break:break-word;
+    font-variant-numeric:tabular-nums;
+  }
+  .obj-sub{font-size:11px;color:var(--ink-3);margin-top:3px;word-break:break-word}
+  .obj-actions{display:flex;align-items:center;gap:1px;flex:0 0 auto;margin-right:-4px}
+  .obj-actions .icon-btn{width:23px;height:23px;border-radius:6px}
+  .obj-actions .icon-btn svg{width:13.5px;height:13.5px}
+  .obj-actions .icon-btn.danger:hover{background:#fdeceb;color:var(--danger)}
+  .obj-style{
+    margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+    display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:11px;color:var(--ink-3);
+    cursor:default;
+  }
+  .swatches{display:flex;gap:4px;flex:0 0 100%}
+  .swatch{
+    width:15px;height:15px;border-radius:50%;border:2px solid transparent;
+    transition:transform .1s;position:relative;
+  }
+  .swatch:hover{transform:scale(1.15)}
+  .swatch.active{border-color:#fff;box-shadow:0 0 0 1.5px var(--ink-3)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+  .seg button{padding:2px 6px;font-size:10.5px;color:var(--ink-3);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.active{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+  .chip-toggle{
+    padding:2.5px 7px;border:1px solid var(--line);border-radius:6px;font-size:10.5px;
+    background:#fff;color:var(--ink-3);
+  }
+  .chip-toggle.active{background:var(--accent-soft);border-color:#c7ddf7;color:var(--accent-strong);font-weight:600}
+  .empty-list{
+    flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
+    color:var(--ink-3);font-size:12px;line-height:1.8;padding:24px;
+  }
+  .hidden{display:none !important}
+
+  .slider-section{flex:0 0 auto;border-top:1px solid var(--line);padding:9px 12px 10px;height:var(--slider-h);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .section-head{
+    display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;
+    letter-spacing:.12em;color:var(--ink-3);padding:1px 3px 7px;
+  }
+  .slider-list{overflow:auto;display:flex;flex-direction:column;gap:9px;padding:1px 2px 2px}
+  .slider-list > *{flex:0 0 auto}
+  .slider-row{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px 6px}
+  .slider-head{display:flex;align-items:center;gap:8px}
+  .slider-name{
+    width:22px;height:22px;border-radius:6px;background:#eef1f4;color:var(--ink-2);
+    font-family:var(--math);font-style:italic;font-size:13.5px;display:flex;
+    align-items:center;justify-content:center;flex:0 0 22px;
+  }
+  .slider-value{
+    width:54px;height:22px;border:1px solid var(--line);border-radius:5px;padding:0 4px;
+    font-size:11px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;
+  }
+  .slider-value::-webkit-outer-spin-button,.slider-value::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .slider-range{width:100%;margin:5px 0 1px;accent-color:var(--accent);height:14px}
+  .slider-bounds{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-3)}
+  .slider-bounds input{
+    width:46px;height:18px;border:1px solid transparent;border-radius:4px;background:#f4f6f8;
+    font-size:10px;color:var(--ink-3);text-align:center;padding:0 2px;
+  }
+  .slider-bounds input:focus{outline:none;border-color:#bfd8f5;background:#fff}
+  .slider-step-label{margin-left:auto;font-size:10px;color:var(--ink-3);white-space:nowrap}
+  .slider-bounds input.slider-step{width:58px;background:#fff;border-color:var(--line);color:var(--ink-2)}
+  .slider-actions{margin-left:auto;display:flex;align-items:center;gap:2px}
+
+  .input-dock{flex:0 0 auto;border-top:1px solid var(--line);background:#fff;padding:11px 13px 10px}
+  .input-message{min-height:15px;font-size:11px;color:var(--danger);line-height:1.4;margin:0 2px 4px}
+  .input-message.info{color:var(--accent)}
+  .input-row{display:flex;align-items:center;gap:7px}
+  .input-prefix{
+    font-family:var(--math);font-size:18px;color:var(--accent);line-height:1;
+    margin-right:-2px;flex:0 0 auto;
+  }
+  #mainInput{
+    flex:1;height:37px;min-width:0;border:1.5px solid var(--line-strong);border-radius:8px;
+    padding:0 10px;font-family:var(--math);font-size:14px;color:var(--ink);background:#fff;
+    transition:border-color .15s,box-shadow .15s;outline:none;
+  }
+  #mainInput::placeholder{color:#a7aeb6;font-family:var(--ui);font-size:12.5px}
+  #mainInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,111,212,.13)}
+  #mainInput.editing{border-color:#e0a83a;box-shadow:0 0 0 3px rgba(224,168,58,.15)}
+  .submit-btn{
+    height:37px;padding:0 14px;border-radius:8px;background:var(--accent);color:#fff;
+    font-size:12.5px;font-weight:600;flex:0 0 auto;transition:background .15s;
+    box-shadow:0 2px 5px rgba(26,111,212,.25);
+  }
+  .submit-btn:hover{background:var(--accent-strong)}
+
+  /* ---------- 画布 ---------- */
+  .stage{flex:1;position:relative;min-width:0;min-height:0;background:#fff;overflow:hidden}
+  #board{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #board.dragging{cursor:grabbing}
+  .toolbar{
+    position:absolute;top:13px;left:13px;display:flex;align-items:center;gap:1px;
+    padding:4px;background:rgba(255,255,255,.94);border:1px solid var(--line);
+    border-radius:10px;box-shadow:0 4px 16px rgba(23,43,77,.10);backdrop-filter:blur(8px);
+    z-index:6;touch-action:none;
+  }
+  #board.mode-pen{cursor:crosshair}
+  #board.mode-eraser{cursor:cell}
+  .tool{
+    width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    color:#69727c;transition:background .13s,color .13s;
+  }
+  .tool:hover{background:#f0f2f4;color:var(--ink)}
+  .tool.active{background:var(--accent-soft);color:var(--accent-strong)}
+  .tool svg{width:16px;height:16px}
+  .toolbar .divider{width:1px;height:18px;background:var(--line);margin:0 4px;flex:0 0 1px}
+
+  .toolbar-grip{
+    width:15px;height:30px;display:flex;align-items:center;justify-content:center;
+    color:#a7aeb6;cursor:move;font-size:13px;flex:0 0 15px;border-radius:6px;user-select:none;
+    touch-action:none;
+  }
+  .toolbar-grip:hover{background:#f0f2f4;color:var(--ink-2)}
+  .toolbar.dragging{box-shadow:0 8px 26px rgba(23,43,77,.18)}
+  .toolbar.dragging .toolbar-grip{cursor:grabbing}
+  .obj.previewing{opacity:.5;pointer-events:none}
+
+  /* ---------- 浮层 ---------- */
+  .hover-tip{
+    position:absolute;z-index:12;pointer-events:none;left:0;top:0;
+    background:rgba(30,35,41,.95);color:#fff;padding:5px 9px;border-radius:7px;
+    font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;
+    box-shadow:0 5px 16px rgba(0,0,0,.22);display:flex;align-items:center;gap:6px;
+  }
+  .hover-tip .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  .float-card{
+    position:absolute;z-index:14;background:#fff;border:1px solid var(--line);
+    border-radius:11px;box-shadow:0 12px 34px rgba(23,43,77,.18);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .float-head{
+    height:36px;flex:0 0 36px;display:flex;align-items:center;gap:7px;padding:0 7px 0 11px;
+    border-bottom:1px solid var(--line);background:#fbfcfd;cursor:move;user-select:none;
+    touch-action:none;
+  }
+  .float-title{
+    font-size:12px;font-weight:650;color:var(--ink-2);font-family:var(--math);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .float-head .icon-btn{margin-left:auto;flex:0 0 auto}
+  .settings-panel{width:262px;right:13px;top:56px;max-height:calc(100% - 70px)}
+  .settings-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
+  .setting-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-2)}
+  .setting-row .name{flex:0 0 58px;color:var(--ink-3)}
+  .setting-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:14px}
+  .setting-num{
+    width:46px;height:22px;border:1px solid var(--line);border-radius:5px;padding:0 4px;
+    font-size:11px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;background:#fff;
+  }
+  .setting-hint{font-size:10px;color:var(--ink-3);line-height:1.6}
+  .sample-hint{line-height:1.95;border-top:1px dashed var(--line);padding-top:9px}
+  .sample-hint b{font-size:10.5px;color:var(--ink-2);letter-spacing:.04em;font-weight:650}
+  .sample-hint code{
+    font-family:var(--math);font-size:10.5px;color:var(--ink-2);
+    background:#f3f5f7;border-radius:4px;padding:1px 4px;
+  }
+  .param-window{width:258px;left:0;top:0}
+  .pen-panel{width:236px;left:13px;top:58px}
+  .pen-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
+  .pen-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-2)}
+  .pen-row .name{flex:0 0 46px;color:var(--ink-3)}
+  .pen-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:14px}
+  .pen-row input[type="color"]{width:30px;height:24px;padding:0;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}
+  .pen-val{width:34px;text-align:right;font-size:10.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .clear-panel{width:236px;left:0;top:0}
+  .clear-body{padding:12px 14px 14px}
+  .clear-title{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
+  .clear-range{
+    width:100%;height:48px;accent-color:var(--danger);cursor:pointer;
+    -webkit-appearance:none;appearance:none;background:transparent;
+  }
+  .clear-range::-webkit-slider-runnable-track{
+    height:8px;border-radius:4px;background:#e4e8ec;
+  }
+  .clear-range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:48px;height:48px;margin-top:-20px;
+    border-radius:50%;background:#fff;border:3px solid var(--danger);
+    box-shadow:0 3px 10px rgba(200,57,47,.28);cursor:grab;
+  }
+  .clear-range::-webkit-slider-thumb:active{cursor:grabbing;background:#fdeceb}
+  .clear-range::-moz-range-track{
+    height:8px;border-radius:4px;background:#e4e8ec;
+  }
+  .clear-range::-moz-range-thumb{
+    width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--danger);
+    box-shadow:0 3px 10px rgba(200,57,47,.28);cursor:grab;
+  }
+  .param-body{padding:9px 11px 11px;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+  .param-body .slider-row{padding:6px 8px 5px}
+  .param-note{font-size:11px;color:var(--ink-3);line-height:1.7;padding:4px 2px}
+  .intersect-popup{
+    position:absolute;z-index:16;width:224px;background:#fff;border:1px solid var(--line);
+    border-radius:10px;box-shadow:0 12px 30px rgba(23,43,77,.2);padding:10px 12px 11px;
+  }
+  .popup-title{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin-bottom:7px}
+  .popup-line{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2);margin-bottom:4px}
+  .popup-line .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  .popup-coord{
+    font-family:var(--math);font-size:14px;color:var(--ink);margin:7px 0 2px;
+    font-variant-numeric:tabular-nums;
+  }
+  .popup-close{position:absolute;right:5px;top:3px}
+  .style-color{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .style-color input[type="color"]{
+    width:23px;height:20px;padding:0;border:1px solid var(--line);border-radius:5px;
+    background:#fff;cursor:pointer;
+  }
+  .width-row{display:flex;align-items:center;gap:7px;flex:0 0 100%;font-size:10.5px;color:var(--ink-3)}
+  .width-row input[type="range"]{flex:1;min-width:60px;accent-color:var(--accent);height:14px}
+  .width-row b{width:22px;text-align:right;font-size:10.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+  .coord-pill{
+    position:absolute;left:13px;bottom:13px;z-index:6;pointer-events:none;
+    background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:7px;
+    padding:4px 9px;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums;
+    box-shadow:0 2px 7px rgba(23,43,77,.05);backdrop-filter:blur(4px);
+  }
+  .scale-pill{
+    position:absolute;right:13px;bottom:13px;z-index:6;pointer-events:none;
+    font-size:10.5px;color:var(--ink-3);background:rgba(255,255,255,.85);
+    padding:3px 8px;border-radius:6px;border:1px solid var(--line);
+  }
+  .toast{
+    position:absolute;top:16px;left:50%;transform:translate(-50%,-8px);z-index:20;
+    background:#23282e;color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;
+    opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:80%;
+    box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.error{background:#a8342b}
+
+  @media (max-width:900px){
+    .app{--panel-w:310px}
+    .brand-sub{display:none}
+  }
+  @media (max-width:720px){
+    .app{flex-direction:column}
+    .panel{width:100%;flex:0 0 52%;border-right:none;border-bottom:1px solid var(--line)}
+    .stage{flex:1}
+    .splitter-v{display:none}
+    .top-actions .btn span{display:none}
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">皆</div>
+      <div>
+        <div class="brand-title">皆生函数</div>
+        <div class="brand-sub">FunctionGo · 函数与图像</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="settingsBtn" title="显示 / 隐藏设置面板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        <span>设置</span>
+      </button>
+      <button class="btn ghost" id="importBtn" title="从 JSON 文件导入">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span>导入</span>
+      </button>
+      <div class="menu-wrap">
+        <button class="btn ghost" id="exportBtn" title="导出">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span>导出</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;opacity:.5"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="exportMenu">
+          <button data-export="png">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+            导出 PNG 图片
+          </button>
+          <button data-export="json">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+            导出工程文件
+          </button>
+          <button data-export="save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            保存工程 (Ctrl+S)
+          </button>
+        </div>
+      </div>
+      <button class="btn primary-ghost" id="newBtn" title="清空所有对象">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>新建</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="panel">
+      <div class="panel-head">
+        <span class="panel-title">代数区</span>
+        <span class="count" id="objCount">0</span>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="undoBtn" title="撤销 (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+        </button>
+        <button class="icon-btn" id="redoBtn" title="重做 (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>
+        </button>
+      </div>
+
+      <div class="object-list" id="objectList"></div>
+      <div class="empty-list" id="emptyList">
+        暂无对象，在下方输入函数
+      </div>
+
+      <div class="splitter splitter-h hidden" id="splitSliders" title="拖动调整参数区高度"></div>
+
+      <div class="slider-section hidden" id="sliderSection">
+        <div class="section-head"><span>参数滑块</span><span class="count" id="sliderCount">0</span></div>
+        <div class="slider-list" id="sliderList"></div>
+      </div>
+
+      <div class="input-dock">
+        <div class="input-message" id="inputMessage"></div>
+        <div class="input-row">
+          <span class="input-prefix">›</span>
+          <input id="mainInput" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="输入函数表达式">
+          <button class="submit-btn" id="submitBtn">绘制</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="splitter splitter-v" id="splitPanel" title="拖动调整面板宽度"></div>
+
+    <main class="stage" id="stage">
+      <canvas id="board"></canvas>
+
+      <div class="toolbar">
+        <span class="toolbar-grip" id="toolbarGrip" title="拖动工具栏，双击复位">⠿</span>
+        <button class="tool active" id="toolPan" title="移动 / 拖动平移">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+        </button>
+        <div class="divider"></div>
+        <button class="tool" id="zoomInBtn" title="放大">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.2-5.2M7.5 10.5h6M10.5 7.5v6"/></svg>
+        </button>
+        <button class="tool" id="zoomOutBtn" title="缩小">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.2-5.2M7.5 10.5h6"/></svg>
+        </button>
+        <button class="tool" id="resetViewBtn" title="复位视图">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </button>
+        <div class="divider"></div>
+        <button class="tool" id="penBtn" title="批注笔">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.5-10.5a2.1 2.1 0 00-3-3L5.2 16 4 20z"/><path d="M14.5 6.5l3 3"/></svg>
+        </button>
+        <button class="tool" id="eraserBtn" title="橡皮擦">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h13"/><path d="M9.5 17.5L4.8 12.8a2 2 0 010-2.8l7.2-7.2a2 2 0 012.8 0l4.2 4.2a2 2 0 010 2.8l-7 7a2 2 0 01-2.5.7z"/><path d="M8.5 8.5l7 7"/></svg>
+        </button>
+        <div class="divider"></div>
+        <button class="tool active" id="gridBtn" title="显示 / 隐藏网格">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        </button>
+        <button class="tool active" id="axesBtn" title="显示 / 隐藏坐标轴">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5M5 19h14"/><path d="M2.5 7.5L5 5l2.5 2.5M16.5 16.5L19 19l2.5-2.5"/></svg>
+        </button>
+      </div>
+
+      <div class="float-card pen-panel hidden" id="penPanel">
+        <div class="float-head" id="penHead">
+          <span class="float-title">批注笔</span>
+          <button class="icon-btn" id="penClose" title="退出批注模式">×</button>
+        </div>
+        <div class="pen-body">
+          <div class="pen-row">
+            <span class="name">颜色</span>
+            <input type="color" id="penColor" value="#e0533d">
+            <span class="pen-val" id="penColorText">#e0533d</span>
+          </div>
+          <div class="pen-row">
+            <span class="name">粗细</span>
+            <input type="range" id="penWidth" min="1" max="20" step="0.5" value="3">
+            <span class="pen-val" id="penWidthText">3</span>
+          </div>
+          <div class="pen-row">
+            <span class="name">透明度</span>
+            <input type="range" id="penOpacity" min="0.1" max="1" step="0.05" value="0.9">
+            <span class="pen-val" id="penOpacityText">0.9</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="float-card clear-panel hidden" id="clearPanel">
+        <div class="clear-body">
+          <div class="clear-title">清空屏幕</div>
+          <input class="clear-range" type="range" id="clearRange" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="hover-tip hidden" id="hoverTip"><span class="dot" id="hoverDot"></span><span id="hoverText"></span></div>
+
+      <div class="float-card settings-panel hidden" id="settingsPanel">
+        <div class="float-head" id="settingsHead">
+          <span class="float-title">设置</span>
+          <button class="icon-btn" id="settingsClose" title="关闭设置">×</button>
+        </div>
+        <div class="settings-body">
+          <div class="setting-row">
+            <span class="name">坐标精度</span>
+            <input type="range" id="precisionRange" min="0" max="6" step="1" value="1">
+            <input class="setting-num" type="number" id="precisionNum" min="0" max="6" step="1" value="1">
+          </div>
+          <div class="setting-row">
+            <span class="name">横轴比例</span>
+            <input type="range" id="scaleXRange" min="8" max="300" step="1" value="60">
+            <input class="setting-num" type="number" id="scaleXNum" min="4" max="900" step="1" value="60">
+          </div>
+          <div class="setting-row">
+            <span class="name">纵轴比例</span>
+            <input type="range" id="scaleYRange" min="8" max="300" step="1" value="60">
+            <input class="setting-num" type="number" id="scaleYNum" min="4" max="900" step="1" value="60">
+          </div>
+          <div class="setting-hint">Shift + 滚轮：仅横向缩放<br>Alt + 滚轮：仅纵向缩放</div>
+          <div class="setting-hint sample-hint">
+            <b>函数格式样例</b><br>
+            <code>f(x)=x^2</code> · <code>sin(x)</code><br>
+            <code>log3(x)</code> · <code>log_{1/2}(x)</code><br>
+            <code>g(x)=f(x)-5</code> · <code>a*sin(b*x)</code><br>
+            已定义的函数可直接相互调用
+          </div>
+        </div>
+      </div>
+
+      <div class="float-card param-window hidden" id="paramWindow">
+        <div class="float-head" id="paramHead">
+          <span class="param-dot" id="paramDot" style="width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:#1a6fd4"></span>
+          <span class="float-title" id="paramTitle">参数</span>
+          <button class="icon-btn" id="paramClose" title="关闭参数面板">×</button>
+        </div>
+        <div class="param-body" id="paramBody"></div>
+      </div>
+
+      <div class="intersect-popup hidden" id="intersectPopup">
+        <button class="icon-btn popup-close" id="intersectClose" title="关闭">×</button>
+        <div class="popup-title">交点</div>
+        <div id="intersectLabels"></div>
+        <div class="popup-coord" id="intersectCoord"></div>
+      </div>
+
+      <div class="coord-pill hidden" id="coordPill">x = 0.0　y = 0.0</div>
+      <div class="scale-pill" id="scalePill">x: 1 单位 = 60 px · y: 1 单位 = 60 px</div>
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+<script>
+'use strict';
+
+/* ============================================================
+   0. 基础工具
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+function prettyMath(s) {
+  return String(s)
+    .replace(/\^(-?\d+)\b/g, (m, n) => Array.from(n).map((c) => SUP[c] || c).join(''))
+    .replace(/\bpi\b/g, 'π')
+    .replace(/\btheta\b/g, 'θ')
+    .replace(/\*/g, '·');
+}
+
+const ICONS = {
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.4 10-6.4S22 12 22 12s-3.5 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.8A10.9 10.9 0 0112 5.7c6.5 0 10 6.3 10 6.3a17 17 0 01-3.2 3.9M6.2 6.3A17.6 17.6 0 002 12s3.5 6.4 10 6.4c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>'
+};
+
+/* ============================================================
+   1. 表达式解析与求值
+   ============================================================ */
+class ParseError extends Error {}
+
+const FUNC_IMPL = {
+  sin:   { n: 1, f: (x) => Math.sin(x) },
+  cos:   { n: 1, f: (x) => Math.cos(x) },
+  tan:   { n: 1, f: (x) => Math.tan(x) },
+  cot:   { n: 1, f: (x) => 1 / Math.tan(x) },
+  sec:   { n: 1, f: (x) => 1 / Math.cos(x) },
+  csc:   { n: 1, f: (x) => 1 / Math.sin(x) },
+  asin:  { n: 1, f: (x) => Math.asin(x) },
+  arcsin:{ n: 1, f: (x) => Math.asin(x) },
+  acos:  { n: 1, f: (x) => Math.acos(x) },
+  arccos:{ n: 1, f: (x) => Math.acos(x) },
+  atan:  { n: 1, f: (x) => Math.atan(x) },
+  arctan:{ n: 1, f: (x) => Math.atan(x) },
+  ln:    { n: 1, f: (x) => Math.log(x) },
+  log:   { n: [1, 2], f: (...a) => a.length === 2 ? Math.log(a[1]) / Math.log(a[0]) : Math.log10(a[0]) },
+  logb:  { n: 2, f: (b, x) => Math.log(x) / Math.log(b) },
+  log2:  { n: 1, f: (x) => Math.log2(x) },
+  lg:    { n: 1, f: (x) => Math.log10(x) },
+  log10: { n: 1, f: (x) => Math.log10(x) },
+  sqrt:  { n: 1, f: (x) => x < 0 ? NaN : Math.sqrt(x) },
+  cbrt:  { n: 1, f: (x) => Math.cbrt(x) },
+  abs:   { n: 1, f: (x) => Math.abs(x) },
+  exp:   { n: 1, f: (x) => Math.exp(x) },
+  sinh:  { n: 1, f: (x) => Math.sinh(x) },
+  cosh:  { n: 1, f: (x) => Math.cosh(x) },
+  tanh:  { n: 1, f: (x) => Math.tanh(x) },
+  asinh: { n: 1, f: (x) => Math.asinh(x) },
+  acosh: { n: 1, f: (x) => x < 1 ? NaN : Math.acosh(x) },
+  atanh: { n: 1, f: (x) => (x <= -1 || x >= 1) ? NaN : Math.atanh(x) },
+  pow:   { n: 2, f: (a, b) => Math.pow(a, b) },
+  floor: { n: 1, f: (x) => Math.floor(x) },
+  ceil:  { n: 1, f: (x) => Math.ceil(x) },
+  round: { n: 1, f: (x) => Math.round(x) },
+  sign:  { n: 1, f: (x) => Math.sign(x) },
+  sgn:   { n: 1, f: (x) => Math.sign(x) },
+  min:   { n: [1, 99], f: (...a) => Math.min(...a) },
+  max:   { n: [1, 99], f: (...a) => Math.max(...a) },
+  mod:   { n: 2, f: (a, b) => a - b * Math.floor(a / b) },
+  if:    { n: [2, 3], f: (c, a, b) => truthy(c) ? a : (b === undefined ? NaN : b) },
+  function: { n: 3, f: () => { throw new ParseError('Function(...) 只能用于定义函数'); } }
+};
+
+const COMMANDS = new Set(['derivative', 'root', 'zeros', 'extremum', 'intersect', 'curve']);
+const FUNC_NAMES = new Set(Object.keys(FUNC_IMPL).filter((k) => k !== 'function'));
+
+const LEX_NAMES = Array.from(new Set([
+  ...Object.keys(FUNC_IMPL), 'theta', 'pi', 'e', 'and', 'or', ...COMMANDS
+])).sort((a, b) => b.length - a.length);
+
+function truthy(v) { return v === true || (typeof v === 'number' && v !== 0 && !Number.isNaN(v)); }
+
+function normalizeExpr(src) {
+  return String(src)
+    .replace(/π/g, 'pi')
+    .replace(/θ/g, 't')
+    .replace(/[×·]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/[−–]/g, '-')
+    .replace(/≤/g, '<=')
+    .replace(/≥/g, '>=')
+    .replace(/≠/g, '!=')
+    .replace(/（/g, '(')
+    .replace(/）/g, ')')
+    .replace(/，/g, ',')
+    .replace(/\blog\s*_\s*\{([^{}]*)\}\s*\(/gi, 'log($1,')
+    .replace(/\blog\s*_\s*([A-Za-z0-9.+\-*/^]+)\s*\(/gi, 'log($1,')
+    .replace(/\blog\s*(-?\d+(?:\.\d+)?)\s*\(/gi, 'log($1,')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/√/g, 'sqrt');
+}
+
+function tokenize(src) {
+  const s = normalizeExpr(src);
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+
+    if ((ch >= '0' && ch <= '9') || (ch === '.' && /[0-9]/.test(s[i + 1] || ''))) {
+      let j = i;
+      let dot = false;
+      while (j < s.length && /[0-9.]/.test(s[j])) {
+        if (s[j] === '.') {
+          if (dot) break;
+          dot = true;
+        }
+        j++;
+      }
+      tokens.push({ t: 'num', v: parseFloat(s.slice(i, j)) });
+      i = j;
+      continue;
+    }
+
+    if (/[A-Za-z]/.test(ch)) {
+      const rest = s.slice(i).toLowerCase();
+      let found = null;
+      for (const name of LEX_NAMES) {
+        if (rest.startsWith(name)) { found = name; break; }
+      }
+      if (found) {
+        if (found === 'pi') tokens.push({ t: 'const', v: 'pi' });
+        else if (found === 'e') tokens.push({ t: 'const', v: 'e' });
+        else if (found === 'theta') tokens.push({ t: 'var', v: 't' });
+        else if (FUNC_NAMES.has(found) || found === 'function') tokens.push({ t: 'name', v: found });
+        else if (COMMANDS.has(found) || found === 'and' || found === 'or') tokens.push({ t: 'name', v: found });
+        else tokens.push({ t: 'var', v: found });
+        i += found.length;
+      } else {
+        tokens.push({ t: 'var', v: ch.toLowerCase() });
+        i++;
+      }
+      continue;
+    }
+
+    const two = s.slice(i, i + 2);
+    if (['<=', '>=', '==', '!=', '&&', '||'].includes(two)) {
+      tokens.push({ t: 'op', v: two });
+      i += 2;
+      continue;
+    }
+    if ('+-*/^!<>=,()|'.includes(ch)) {
+      tokens.push({ t: 'op', v: ch });
+      i++;
+      continue;
+    }
+    throw new ParseError('无法识别的字符「' + ch + '」');
+  }
+  return tokens;
+}
+
+class Parser {
+  constructor(tokens) {
+    this.tokens = tokens;
+    this.i = 0;
+    this.absDepth = 0;
+  }
+  peek(k = 0) { return this.tokens[this.i + k]; }
+  next() { return this.tokens[this.i++]; }
+  isOp(tok, v) { return tok && tok.t === 'op' && tok.v === v; }
+  isName(tok, v) { return tok && tok.t === 'name' && tok.v === v; }
+
+  expectOp(v) {
+    const tok = this.next();
+    if (!this.isOp(tok, v)) throw new ParseError('缺少「' + v + '」');
+    return tok;
+  }
+
+  parse() {
+    if (this.tokens.length === 0) throw new ParseError('请输入表达式');
+    const node = this.parseOr();
+    if (this.i < this.tokens.length) {
+      const tok = this.peek();
+      throw new ParseError('无法解析的内容：' + (tok.v !== undefined ? tok.v : ''));
+    }
+    return node;
+  }
+
+  parseOr() {
+    let node = this.parseAnd();
+    while (this.isOp(this.peek(), '||') || this.isName(this.peek(), 'or')) {
+      this.next();
+      node = { type: 'logic', op: 'or', args: [node, this.parseAnd()] };
+    }
+    return node;
+  }
+
+  parseAnd() {
+    let node = this.parseComparison();
+    while (this.isOp(this.peek(), '&&') || this.isName(this.peek(), 'and')) {
+      this.next();
+      node = { type: 'logic', op: 'and', args: [node, this.parseComparison()] };
+    }
+    return node;
+  }
+
+  parseComparison() {
+    let left = this.parseAdd();
+    let result = null;
+    while (true) {
+      const tok = this.peek();
+      if (!tok || tok.t !== 'op' || !['<', '>', '<=', '>=', '==', '!=', '='].includes(tok.v)) break;
+      const op = tok.v === '=' ? '==' : tok.v;
+      this.next();
+      const right = this.parseAdd();
+      const cmp = { type: 'compare', op, a: left, b: right };
+      result = result ? { type: 'logic', op: 'and', args: [result, cmp] } : cmp;
+      left = right;
+    }
+    return result || left;
+  }
+
+  parseAdd() {
+    let node = this.parseMul();
+    while (this.isOp(this.peek(), '+') || this.isOp(this.peek(), '-')) {
+      const op = this.next().v;
+      node = { type: 'binary', op, a: node, b: this.parseMul() };
+    }
+    return node;
+  }
+
+  parseMul() {
+    let node = this.parseUnary();
+    while (true) {
+      const tok = this.peek();
+      if (!tok) break;
+      if (this.isOp(tok, '*') || this.isOp(tok, '/')) {
+        this.next();
+        node = { type: 'binary', op: tok.v, a: node, b: this.parseUnary() };
+        continue;
+      }
+      if (this.isName(tok, 'and') || this.isName(tok, 'or')) break;
+      const startsPrimary =
+        tok.t === 'num' || tok.t === 'var' || tok.t === 'const' || tok.t === 'name' ||
+        (tok.t === 'op' && (tok.v === '(' || (tok.v === '|' && this.absDepth === 0)));
+      if (!startsPrimary) break;
+      node = { type: 'binary', op: '*', a: node, b: this.parseUnary() };
+    }
+    return node;
+  }
+
+  parseUnary() {
+    if (this.isOp(this.peek(), '-')) {
+      this.next();
+      return { type: 'unary', op: '-', a: this.parseUnary() };
+    }
+    if (this.isOp(this.peek(), '+')) {
+      this.next();
+      return this.parseUnary();
+    }
+    return this.parsePower();
+  }
+
+  parsePower() {
+    const base = this.parsePostfix();
+    if (this.isOp(this.peek(), '^')) {
+      this.next();
+      return { type: 'binary', op: '^', a: base, b: this.parseUnary() };
+    }
+    return base;
+  }
+
+  parsePostfix() {
+    let node = this.parsePrimary();
+    while (this.isOp(this.peek(), '!')) {
+      this.next();
+      node = { type: 'fact', a: node };
+    }
+    return node;
+  }
+
+  parsePrimary() {
+    const tok = this.peek();
+    if (!tok) throw new ParseError('表达式不完整');
+
+    if (tok.t === 'num') { this.next(); return { type: 'num', v: tok.v }; }
+    if (tok.t === 'var') {
+      this.next();
+      if (this.isOp(this.peek(), '(')) {
+        this.next();
+        const args = [];
+        if (!this.isOp(this.peek(), ')')) {
+          while (true) {
+            args.push(this.parseOr());
+            if (this.isOp(this.peek(), ',')) { this.next(); continue; }
+            break;
+          }
+        }
+        this.expectOp(')');
+        return { type: 'usercall', name: tok.v, args };
+      }
+      return { type: 'var', name: tok.v };
+    }
+    if (tok.t === 'const') {
+      this.next();
+      return { type: 'num', v: tok.v === 'pi' ? Math.PI : Math.E };
+    }
+
+    if (tok.t === 'name') {
+      const name = tok.v;
+      if (name === 'and' || name === 'or') throw new ParseError('逻辑符号位置不正确');
+      if (FUNC_NAMES.has(name) || name === 'function') {
+        this.next();
+        if (!this.isOp(this.peek(), '(')) throw new ParseError('函数 ' + name + ' 后需要括号');
+        this.next();
+        const args = [];
+        if (!this.isOp(this.peek(), ')')) {
+          while (true) {
+            args.push(this.parseOr());
+            if (this.isOp(this.peek(), ',')) { this.next(); continue; }
+            break;
+          }
+        }
+        this.expectOp(')');
+        validateArity(name, args.length);
+        return { type: 'call', name, args };
+      }
+      throw new ParseError('“' + name + '”是命令，需要单独输入，例如 ' + name + '(...)');
+    }
+
+    if (this.isOp(tok, '(')) {
+      this.next();
+      const node = this.parseOr();
+      this.expectOp(')');
+      return node;
+    }
+
+    if (this.isOp(tok, '|')) {
+      this.next();
+      this.absDepth++;
+      const node = this.parseOr();
+      this.absDepth--;
+      this.expectOp('|');
+      return { type: 'call', name: 'abs', args: [node] };
+    }
+
+    throw new ParseError('无法解析「' + (tok.v !== undefined ? tok.v : '') + '」');
+  }
+}
+
+function validateArity(name, count) {
+  const spec = FUNC_IMPL[name];
+  if (!spec) return;
+  const n = spec.n;
+  const min = Array.isArray(n) ? n[0] : n;
+  const max = Array.isArray(n) ? n[1] : n;
+  if (count < min || count > max) {
+    const expect = min === max ? String(min) : min + '~' + max;
+    throw new ParseError('函数 ' + name + ' 需要 ' + expect + ' 个参数');
+  }
+}
+
+function parseExpression(src) {
+  return new Parser(tokenize(src)).parse();
+}
+
+function compile(node) {
+  if (!node) throw new ParseError('表达式为空');
+  switch (node.type) {
+    case 'num': {
+      const v = node.v;
+      return () => v;
+    }
+    case 'var': {
+      const name = node.name;
+      return (S) => S[name];
+    }
+    case 'unary': {
+      const a = compile(node.a);
+      return (S) => -a(S);
+    }
+    case 'fact': {
+      const a = compile(node.a);
+      return (S) => {
+        const v = a(S);
+        if (!Number.isFinite(v) || v < 0 || Math.abs(v - Math.round(v)) > 1e-9) return NaN;
+        let r = 1;
+        for (let k = 2; k <= Math.min(v, 170); k++) r *= k;
+        return r;
+      };
+    }
+    case 'binary': {
+      const a = compile(node.a);
+      const b = compile(node.b);
+      switch (node.op) {
+        case '+': return (S) => a(S) + b(S);
+        case '-': return (S) => a(S) - b(S);
+        case '*': return (S) => a(S) * b(S);
+        case '/': return (S) => a(S) / b(S);
+        case '^': return (S) => Math.pow(a(S), b(S));
+        default: throw new ParseError('未知运算符 ' + node.op);
+      }
+    }
+    case 'compare': {
+      const a = compile(node.a);
+      const b = compile(node.b);
+      switch (node.op) {
+        case '<': return (S) => a(S) < b(S);
+        case '>': return (S) => a(S) > b(S);
+        case '<=': return (S) => a(S) <= b(S);
+        case '>=': return (S) => a(S) >= b(S);
+        case '==': return (S) => {
+          const x = a(S), y = b(S);
+          return typeof x === 'boolean' || typeof y === 'boolean' ? x === y : Math.abs(x - y) < 1e-9;
+        };
+        case '!=': return (S) => {
+          const x = a(S), y = b(S);
+          return typeof x === 'boolean' || typeof y === 'boolean' ? x !== y : Math.abs(x - y) >= 1e-9;
+        };
+        default: throw new ParseError('未知比较符');
+      }
+    }
+    case 'logic': {
+      const args = node.args.map(compile);
+      if (node.op === 'and') return (S) => args.every((f) => truthy(f(S)));
+      return (S) => args.some((f) => truthy(f(S)));
+    }
+    case 'call': {
+      if (node.name === 'nderiv') {
+        const child = compile(node.args[0]);
+        return (S) => {
+          const x = Number.isFinite(S.x) ? S.x : 0;
+          const h = 1e-5 * Math.max(1, Math.abs(x));
+          return (child(Object.assign({}, S, { x: x + h })) - child(Object.assign({}, S, { x: x - h }))) / (2 * h);
+        };
+      }
+      const spec = FUNC_IMPL[node.name];
+      if (!spec) throw new ParseError('未知函数 ' + node.name);
+      const args = node.args.map(compile);
+      return (S) => spec.f(...args.map((f) => f(S)));
+    }
+    case 'usercall': {
+      const name = node.name;
+      const args = node.args.map(compile);
+      return (S) => {
+        const values = args.map((f) => f(S));
+        const target = objects.find((o) =>
+          o.kind === 'explicit' && typeof o.fn === 'function' && o.label &&
+          o.label.toLowerCase() === name.toLowerCase()
+        );
+        if (!target) {
+          let r = S[name];
+          for (const v of values) r *= v;
+          return r;
+        }
+        if (values.length !== 1) return NaN;
+        const depth = (S.__fnDepth || 0) + 1;
+        if (depth > 64) return NaN;
+        const inner = Object.assign({}, S, { x: values[0], __fnDepth: depth });
+        if (target.domainFns) {
+          try {
+            const lo = target.domainFns[0](inner);
+            const hi = target.domainFns[1](inner);
+            if (Number.isFinite(lo) && Number.isFinite(hi) && (inner.x < Math.min(lo, hi) || inner.x > Math.max(lo, hi))) {
+              return NaN;
+            }
+          } catch (e) { /* 定义域求值失败时忽略 */ }
+        }
+        return target.fn(inner);
+      };
+    }
+    default:
+      throw new ParseError('不支持的表达式');
+  }
+}
+
+function collectVars(node, out = new Set()) {
+  if (!node) return out;
+  switch (node.type) {
+    case 'var': out.add(node.name); break;
+    case 'unary': case 'fact': collectVars(node.a, out); break;
+    case 'binary': case 'compare': collectVars(node.a, out); collectVars(node.b, out); break;
+    case 'logic': node.args.forEach((a) => collectVars(a, out)); break;
+    case 'call': node.args.forEach((a) => collectVars(a, out)); break;
+    case 'usercall': node.args.forEach((a) => collectVars(a, out)); break;
+  }
+  return out;
+}
+
+/* ---------- 符号求导 ---------- */
+const A = {
+  num: (v) => ({ type: 'num', v }),
+  var: (name) => ({ type: 'var', name }),
+  add: (a, b) => ({ type: 'binary', op: '+', a, b }),
+  sub: (a, b) => ({ type: 'binary', op: '-', a, b }),
+  mul: (a, b) => ({ type: 'binary', op: '*', a, b }),
+  div: (a, b) => ({ type: 'binary', op: '/', a, b }),
+  pow: (a, b) => ({ type: 'binary', op: '^', a, b }),
+  neg: (a) => ({ type: 'unary', op: '-', a }),
+  call: (name, ...args) => ({ type: 'call', name, args })
+};
+
+function diff(node, v = 'x') {
+  switch (node.type) {
+    case 'num': return A.num(0);
+    case 'var': return A.num(node.name === v ? 1 : 0);
+    case 'unary': return A.neg(diff(node.a, v));
+    case 'fact': return A.call('nderiv', node);
+    case 'binary': {
+      const { a, b, op } = node;
+      const da = diff(a, v);
+      const db = diff(b, v);
+      if (op === '+') return A.add(da, db);
+      if (op === '-') return A.sub(da, db);
+      if (op === '*') return A.add(A.mul(da, b), A.mul(a, db));
+      if (op === '/') return A.div(A.sub(A.mul(da, b), A.mul(a, db)), A.pow(b, A.num(2)));
+      if (op === '^') {
+        if (b.type === 'num') return A.mul(A.mul(A.num(b.v), A.pow(a, A.num(b.v - 1))), da);
+        return A.mul(A.pow(a, b), A.add(A.mul(db, A.call('ln', a)), A.div(A.mul(b, da), a)));
+      }
+      return A.call('nderiv', node);
+    }
+    case 'call': {
+      const name = node.name;
+      if (node.args.length !== 1) return A.call('nderiv', node);
+      const a = node.args[0];
+      const da = diff(a, v);
+      switch (name) {
+        case 'sin': return A.mul(A.call('cos', a), da);
+        case 'cos': return A.neg(A.mul(A.call('sin', a), da));
+        case 'tan': return A.div(da, A.pow(A.call('cos', a), A.num(2)));
+        case 'cot': return A.neg(A.div(da, A.pow(A.call('sin', a), A.num(2))));
+        case 'sec': return A.mul(A.call('sec', a), A.mul(A.call('tan', a), da));
+        case 'csc': return A.neg(A.mul(A.call('csc', a), A.mul(A.call('cot', a), da)));
+        case 'asin': case 'arcsin': return A.div(da, A.call('sqrt', A.sub(A.num(1), A.pow(a, A.num(2)))));
+        case 'acos': case 'arccos': return A.neg(A.div(da, A.call('sqrt', A.sub(A.num(1), A.pow(a, A.num(2))))));
+        case 'atan': case 'arctan': return A.div(da, A.add(A.num(1), A.pow(a, A.num(2))));
+        case 'ln': return A.div(da, a);
+        case 'lg': return A.div(da, A.mul(a, A.call('ln', A.num(10))));
+        case 'log': return A.div(da, A.mul(a, A.call('ln', A.num(10))));
+        case 'sqrt': return A.div(da, A.mul(A.num(2), A.call('sqrt', a)));
+        case 'exp': return A.mul(A.call('exp', a), da);
+        case 'abs': return A.mul(A.call('sign', a), da);
+        case 'if': {
+          const args = node.args;
+          return A.call('if', args[0], diff(args[1], v), args[2] ? diff(args[2], v) : A.num(NaN));
+        }
+        default: return A.call('nderiv', node);
+      }
+    }
+    case 'usercall':
+      return A.call('nderiv', node);
+    default:
+      return A.call('nderiv', node);
+  }
+}
+
+/* ============================================================
+   2. 对象模型、状态与工程存取
+   ============================================================ */
+const COLORS = ['#1a6fd4', '#c0392b', '#1e8449', '#8e44ad', '#d35400', '#0f7b8a', '#b03a6a', '#5d6d7e'];
+const POINT_COLOR = '#b03a2e';
+const STORAGE_KEY = 'ggb-function-plotter-v2';
+
+let objects = [];
+let sliders = [];
+let view = { cx: 0, cy: 0, scaleX: 60, scaleY: 60, grid: true, axes: true };
+let settings = { precision: 1 };
+let layout = {
+  panelW: 352,
+  sliderH: 180,
+  toolbar: { x: 13, y: 13 },
+  settings: { x: null, y: null },
+  paramWindow: { x: null, y: null }
+};
+let selectedId = null;
+let editingId = null;
+let idSeq = 1;
+let colorSeq = 0;
+let history = [];
+let redoStack = [];
+let scope = { x: 0, y: 0, t: 0 };
+let intersections = [];
+let intersectionsDirty = true;
+let intersectionTimer = null;
+let paramWinId = null;
+let currentIntersection = null;
+let hoverRaf = 0;
+let previewObject = null;
+let previewTimer = null;
+let toolMode = 'select';
+let pen = { color: '#e0533d', width: 3, opacity: 0.9 };
+let strokes = [];
+let activeStroke = null;
+let eraserChanged = false;
+let projectFileHandle = null;
+
+function nextId() { return idSeq++; }
+
+function labelTaken(label) {
+  const l = label.toLowerCase();
+  return objects.some((o) => o.label.toLowerCase() === l);
+}
+
+function assertLabelFree(label, existingId = null) {
+  const l = label.toLowerCase();
+  const clash = objects.find((o) => o.id !== existingId && o.label.toLowerCase() === l);
+  if (clash) throw new ParseError('名称「' + label + '」已被占用');
+}
+
+function nextFunctionLabel() {
+  const seq = 'fghijklmnopqsuvwz';
+  for (const ch of seq) if (!labelTaken(ch)) return ch;
+  let n = 2;
+  while (true) {
+    for (const ch of seq) {
+      const label = ch + n;
+      if (!labelTaken(label)) return label;
+    }
+    n++;
+  }
+}
+
+function nextConicLabel() {
+  let n = 1;
+  while (labelTaken('c' + n)) n++;
+  return 'c' + n;
+}
+
+function nextPolarLabel() {
+  let n = 1;
+  while (labelTaken('p' + n)) n++;
+  return 'p' + n;
+}
+
+function nextParamLabel() {
+  let n = 1;
+  while (labelTaken('k' + n)) n++;
+  return 'k' + n;
+}
+
+function nextRegionLabel() {
+  let n = 1;
+  while (labelTaken('R' + n)) n++;
+  return 'R' + n;
+}
+
+function nextPointLabel(reserved = null) {
+  const free = (label) => !labelTaken(label) && !(reserved && reserved.has(label.toLowerCase()));
+  for (let i = 0; i < 26; i++) {
+    const label = String.fromCharCode(65 + i);
+    if (free(label)) return label;
+  }
+  let n = 1;
+  while (true) {
+    for (let i = 0; i < 26; i++) {
+      const label = String.fromCharCode(65 + i) + n;
+      if (free(label)) return label;
+    }
+    n++;
+  }
+}
+
+function pickColor() {
+  const c = COLORS[colorSeq % COLORS.length];
+  colorSeq++;
+  return c;
+}
+
+function resolveObject(name) {
+  const n = String(name).trim().toLowerCase();
+  return objects.find((o) => o.label.toLowerCase() === n) || null;
+}
+
+function ensureSlider(name) {
+  if (!/^[A-Za-z]$/.test(name)) return;
+  let s = sliders.find((x) => x.name === name);
+  if (!s) {
+    sliders.push({ name, value: 1, min: -5, max: 5, step: 0.1 });
+    s = sliders[sliders.length - 1];
+  }
+  return s;
+}
+
+function syncScope() {
+  const s = { x: 0, y: 0, t: 0 };
+  for (const sl of sliders) s[sl.name] = sl.value;
+  scope = s;
+}
+
+function getDomain(o) {
+  if (!o.domainFns) return null;
+  try {
+    const a = o.domainFns[0](scope);
+    const b = o.domainFns[1](scope);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) return null;
+    return [Math.min(a, b), Math.max(a, b)];
+  } catch (e) {
+    return null;
+  }
+}
+
+function analysisRange(obj) {
+  let a = worldX(0);
+  let b = worldX(canvasWidth);
+  const d = obj ? getDomain(obj) : null;
+  if (d) {
+    a = Math.max(a, d[0]);
+    b = Math.min(b, d[1]);
+  }
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
+function fmtShort(v) {
+  if (!Number.isFinite(v)) return '—';
+  const r = Math.abs(v) < 5e-7 ? 0 : v;
+  return String(Number(r.toFixed(2)));
+}
+
+function serializeSliders() {
+  return sliders.map((s) => ({ name: s.name, value: s.value, min: s.min, max: s.max, step: s.step }));
+}
+
+function objectData(o) {
+  const copy = Object.assign({}, o);
+  delete copy.fn;
+  delete copy.fnX;
+  delete copy.fnY;
+  delete copy.boundaryFn;
+  delete copy.domainFns;
+  delete copy.invalid;
+  delete copy._pts;
+  delete copy._ptsWorld;
+  return copy;
+}
+
+function snapshotString() {
+  return JSON.stringify({ objects: objects.map(objectData), sliders: serializeSliders(), strokes: strokesData() });
+}
+
+function strokesData() {
+  return strokes.map((s) => ({
+    color: s.color,
+    width: s.width,
+    opacity: s.opacity,
+    points: s.points.map((p) => ({ x: p.x, y: p.y }))
+  }));
+}
+
+function serializeProject() {
+  return {
+    app: 'functiongo',
+    version: 3,
+    objects: objects.map(objectData),
+    sliders: serializeSliders(),
+    strokes: strokesData(),
+    pen: { color: pen.color, width: pen.width, opacity: pen.opacity },
+    view: {
+      cx: view.cx, cy: view.cy, scaleX: view.scaleX, scaleY: view.scaleY,
+      grid: view.grid, axes: view.axes
+    },
+    settings: { precision: settings.precision },
+    layout: {
+      panelW: layout.panelW,
+      sliderH: layout.sliderH,
+      toolbar: { x: layout.toolbar.x, y: layout.toolbar.y },
+      settings: { x: layout.settings.x, y: layout.settings.y },
+      paramWindow: { x: layout.paramWindow.x, y: layout.paramWindow.y }
+    }
+  };
+}
+
+function hydrateObject(data) {
+  const o = Object.assign({}, data);
+  o.visible = o.visible !== false;
+  o.showLabel = o.showLabel !== false;
+  o.width = Number.isFinite(Number(o.width)) ? Number(o.width) : 2.2;
+  o.dash = !!o.dash;
+  o.color = o.color || COLORS[0];
+  o.params = Array.isArray(o.params) ? o.params : [];
+  o.invalid = false;
+  try {
+    if (o.kind === 'explicit' || o.kind === 'polar' || o.kind === 'implicit') {
+      o.fn = compile(o.ast);
+    }
+    if (o.kind === 'inequality') {
+      o.fn = compile(o.ast);
+      o.boundaryFn = compile(o.boundaryAst);
+    }
+    if (o.kind === 'parametric') {
+      o.fnX = compile(o.astX);
+      o.fnY = compile(o.astY);
+    }
+    if (o.domainAst && o.kind !== 'parametric') {
+      o.domainFns = o.domainAst.map((a) => compile(a));
+    }
+    if (o.domainAst && o.kind === 'parametric') {
+      o.domainFns = o.domainAst.map((a) => compile(a));
+    }
+  } catch (e) {
+    o.invalid = true;
+    console.warn('对象解析失败', o.label, e);
+  }
+  return o;
+}
+
+function applyProject(data) {
+  const st = data.settings || {};
+  settings = {
+    precision: Number.isFinite(Number(st.precision)) ? clamp(Math.round(Number(st.precision)), 0, 6) : 1
+  };
+  sliders = (Array.isArray(data.sliders) ? data.sliders : [])
+    .filter((s) => s && /^[A-Za-z]$/.test(String(s.name)))
+    .map((s) => ({
+      name: String(s.name),
+      value: Number.isFinite(Number(s.value)) ? Number(s.value) : 1,
+      min: Number.isFinite(Number(s.min)) ? Number(s.min) : -5,
+      max: Number.isFinite(Number(s.max)) ? Number(s.max) : 5,
+      step: Number.isFinite(Number(s.step)) && Number(s.step) > 0 ? Number(s.step) : 0.1
+    }));
+  objects = (Array.isArray(data.objects) ? data.objects : [])
+    .map((d, i) => hydrateObject(Object.assign({
+      id: i + 1,
+      color: COLORS[i % COLORS.length],
+      width: 2.2,
+      dash: false,
+      visible: true,
+      showLabel: true,
+      editable: true
+    }, d)))
+    .filter((o) => o.label);
+  let maxId = 0;
+  objects.forEach((o) => { maxId = Math.max(maxId, Number(o.id) || 0); });
+  idSeq = maxId + 1;
+  colorSeq = objects.length;
+  selectedId = null;
+  editingId = null;
+  previewObject = null;
+  strokes = (Array.isArray(data.strokes) ? data.strokes : [])
+    .map((s) => ({
+      color: typeof s.color === 'string' ? s.color : pen.color,
+      width: clamp(Number(s.width) || 3, 1, 20),
+      opacity: clamp(Number(s.opacity) || 0.9, 0.1, 1),
+      points: (Array.isArray(s.points) ? s.points : [])
+        .filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+        .map((p) => ({ x: Number(p.x), y: Number(p.y) }))
+    }))
+    .filter((s) => s.points.length >= 2);
+  const pd = data.pen || {};
+  pen = {
+    color: typeof pd.color === 'string' ? pd.color : '#e0533d',
+    width: clamp(Number(pd.width) || 3, 1, 20),
+    opacity: clamp(Number(pd.opacity) || 0.9, 0.1, 1)
+  };
+  activeStroke = null;
+  syncScope();
+  objects.forEach((o) => { (o.params || []).forEach((p) => ensureSlider(p)); });
+  syncScope();
+
+  const v = data.view || {};
+  const legacyScale = Number.isFinite(Number(v.scale)) ? clamp(Number(v.scale), 4, 900) : 60;
+  view = {
+    cx: Number.isFinite(Number(v.cx)) ? Number(v.cx) : 0,
+    cy: Number.isFinite(Number(v.cy)) ? Number(v.cy) : 0,
+    scaleX: Number.isFinite(Number(v.scaleX)) ? clamp(Number(v.scaleX), 4, 900) : legacyScale,
+    scaleY: Number.isFinite(Number(v.scaleY)) ? clamp(Number(v.scaleY), 4, 900) : legacyScale,
+    grid: v.grid !== false,
+    axes: v.axes !== false
+  };
+
+  const ly = data.layout || {};
+  const pos = (p, dx, dy) => ({
+    x: Number.isFinite(Number(p && p.x)) ? Number(p.x) : dx,
+    y: Number.isFinite(Number(p && p.y)) ? Number(p.y) : dy
+  });
+  layout = {
+    panelW: Number.isFinite(Number(ly.panelW)) ? clamp(Number(ly.panelW), 260, 620) : 352,
+    sliderH: Number.isFinite(Number(ly.sliderH)) ? clamp(Number(ly.sliderH), 90, 420) : 180,
+    toolbar: pos(ly.toolbar, 13, 13),
+    settings: { x: Number.isFinite(Number(ly.settings && ly.settings.x)) ? Number(ly.settings.x) : null,
+                y: Number.isFinite(Number(ly.settings && ly.settings.y)) ? Number(ly.settings.y) : null },
+    paramWindow: { x: Number.isFinite(Number(ly.paramWindow && ly.paramWindow.x)) ? Number(ly.paramWindow.x) : null,
+                   y: Number.isFinite(Number(ly.paramWindow && ly.paramWindow.y)) ? Number(ly.paramWindow.y) : null }
+  };
+
+  applyLayoutStyles();
+  syncSettingsControls();
+  closeParamWindow();
+  hideIntersectPopup();
+  cancelEdit(true);
+  setToolMode('select');
+  renderAll();
+}
+
+let saveTimer = null;
+function saveProject() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeProject()));
+    } catch (e) { /* 存储不可用时静默失败 */ }
+  }, 220);
+}
+
+function loadProject() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.objects)) return false;
+    applyProject(data);
+    return true;
+  } catch (e) {
+    console.warn('本地工程读取失败', e);
+    return false;
+  }
+}
+
+async function saveProjectFile() {
+  const text = JSON.stringify(serializeProject(), null, 2);
+  try {
+    if (typeof window.showSaveFilePicker === 'function') {
+      if (!projectFileHandle) {
+        projectFileHandle = await window.showSaveFilePicker({
+          suggestedName: 'functiongo-project.fgo.json',
+          types: [{
+            description: 'FunctionGo 工程文件',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+      } else if (projectFileHandle.queryPermission) {
+        let perm = await projectFileHandle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted' && projectFileHandle.requestPermission) {
+          perm = await projectFileHandle.requestPermission({ mode: 'readwrite' });
+        }
+        if (perm !== 'granted') {
+          projectFileHandle = null;
+          showToast('未获得文件写入权限，请重新选择保存位置', true);
+          return;
+        }
+      }
+      const writable = await projectFileHandle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      showToast('工程已保存');
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) {
+      exportJSON();
+      showToast('当前环境不支持覆盖保存，已下载工程文件');
+      return;
+    }
+    showToast('保存失败：' + (e.message || e), true);
+    projectFileHandle = null;
+    return;
+  }
+  exportJSON();
+  showToast('当前浏览器不支持覆盖保存，已下载工程文件');
+}
+
+function formatNum(v, precision) {
+  if (!Number.isFinite(v)) return '—';
+  const prec = precision == null ? settings.precision : precision;
+  if (Math.abs(v) >= 1e7) return v.toExponential(Math.min(prec, 3));
+  let s = v.toFixed(prec);
+  if (/^-0(\.0*)?$/.test(s)) s = s.slice(1);
+  return s;
+}
+
+function applyLayoutStyles() {
+  const app = $('.app');
+  if (app) {
+    app.style.setProperty('--panel-w', layout.panelW + 'px');
+    app.style.setProperty('--slider-h', layout.sliderH + 'px');
+  }
+  const tb = $('.toolbar');
+  if (tb) {
+    tb.style.left = layout.toolbar.x + 'px';
+    tb.style.top = layout.toolbar.y + 'px';
+  }
+  const sp = $('#settingsPanel');
+  if (sp) {
+    if (layout.settings.x == null) {
+      sp.style.left = '';
+      sp.style.right = '13px';
+      sp.style.top = '56px';
+    } else {
+      sp.style.right = 'auto';
+      sp.style.left = layout.settings.x + 'px';
+      sp.style.top = layout.settings.y + 'px';
+    }
+  }
+  const pw = $('#paramWindow');
+  if (pw && layout.paramWindow.x != null) {
+    pw.style.left = layout.paramWindow.x + 'px';
+    pw.style.top = layout.paramWindow.y + 'px';
+  }
+}
+
+function syncSettingsControls() {
+  const pr = $('#precisionRange');
+  const pn = $('#precisionNum');
+  const xr = $('#scaleXRange');
+  const xn = $('#scaleXNum');
+  const yr = $('#scaleYRange');
+  const yn = $('#scaleYNum');
+  if (pr) pr.value = settings.precision;
+  if (pn) pn.value = settings.precision;
+  if (xr) xr.value = String(Math.round(clamp(view.scaleX, 8, 300)));
+  if (xn) xn.value = String(Math.round(view.scaleX));
+  if (yr) yr.value = String(Math.round(clamp(view.scaleY, 8, 300)));
+  if (yn) yn.value = String(Math.round(view.scaleY));
+}
+
+function resetHistory() {
+  history = [snapshotString()];
+  redoStack = [];
+  updateUndoRedo();
+}
+
+function commitState() {
+  const snap = snapshotString();
+  if (history[history.length - 1] !== snap) {
+    history.push(snap);
+    if (history.length > 80) history.shift();
+  }
+  redoStack = [];
+  updateUndoRedo();
+  saveProject();
+}
+
+function applySnapshot(str) {
+  const data = JSON.parse(str);
+  sliders = (data.sliders || []).map((s) => Object.assign({}, s));
+  objects = (data.objects || []).map(hydrateObject);
+  strokes = (Array.isArray(data.strokes) ? data.strokes : []).map((s) => ({
+    color: typeof s.color === 'string' ? s.color : pen.color,
+    width: clamp(Number(s.width) || 3, 1, 20),
+    opacity: clamp(Number(s.opacity) || 0.9, 0.1, 1),
+    points: (Array.isArray(s.points) ? s.points : [])
+      .filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+      .map((p) => ({ x: Number(p.x), y: Number(p.y) }))
+  })).filter((s) => s.points.length >= 2);
+  activeStroke = null;
+  previewObject = null;
+  let maxId = 0;
+  objects.forEach((o) => { maxId = Math.max(maxId, Number(o.id) || 0); });
+  idSeq = maxId + 1;
+  colorSeq = objects.length;
+  syncScope();
+  objects.forEach((o) => { (o.params || []).forEach((p) => ensureSlider(p)); });
+  syncScope();
+  if (selectedId && !objects.some((o) => o.id === selectedId)) selectedId = null;
+  if (paramWinId != null) {
+    if (!objects.some((o) => o.id === paramWinId)) closeParamWindow();
+    else renderParamBody();
+  }
+  hideIntersectPopup();
+  cancelEdit(true);
+  renderAll();
+}
+
+function undo() {
+  if (history.length <= 1) return;
+  redoStack.push(history.pop());
+  applySnapshot(history[history.length - 1]);
+  updateUndoRedo();
+  saveProject();
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  const snap = redoStack.pop();
+  history.push(snap);
+  applySnapshot(snap);
+  updateUndoRedo();
+  saveProject();
+}
+
+/* ============================================================
+   3. 输入解析：函数 / 方程 / 不等式 / 极坐标 / 参数方程
+   ============================================================ */
+function topLevelOps(s) {
+  const ops = [];
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '(' || c === '[' || c === '{') { depth++; continue; }
+    if (c === ')' || c === ']' || c === '}') { depth = Math.max(0, depth - 1); continue; }
+    if (depth > 0) continue;
+    const two = s.slice(i, i + 2);
+    if (two === '<=' || two === '>=' || two === '==' || two === '!=') {
+      ops.push({ op: two, i });
+      i++;
+      continue;
+    }
+    if (c === '=') {
+      const prev = s[i - 1] || '';
+      const next = s[i + 1] || '';
+      if (prev !== '=' && prev !== '<' && prev !== '>' && prev !== '!' && next !== '=') {
+        ops.push({ op: '=', i });
+      }
+      continue;
+    }
+    if (c === '<' || c === '>') {
+      ops.push({ op: c, i });
+      continue;
+    }
+  }
+  return ops;
+}
+
+function splitArgs(inner) {
+  const args = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < inner.length; i++) {
+    const c = inner[i];
+    if (c === '(' || c === '[' || c === '{') depth++;
+    else if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1);
+    else if (c === ',' && depth === 0) {
+      args.push(inner.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  args.push(inner.slice(start).trim());
+  return args.filter((a, idx) => idx < args.length - 1 || a !== '');
+}
+
+function paramsOf(asts, exclude) {
+  const set = new Set();
+  asts.filter(Boolean).forEach((a) => collectVars(a, set));
+  (exclude || []).forEach((n) => set.delete(n));
+  return Array.from(set);
+}
+
+function ensureSliders(params, opts) {
+  if (opts && opts.preview) return;
+  (params || []).forEach((p) => ensureSlider(p));
+  syncScope();
+}
+
+function extractFunctionCall(ast) {
+  if (!ast || ast.type !== 'call' || ast.name !== 'function') return null;
+  const args = ast.args;
+  if (!args || args.length !== 3) throw new ParseError('Function 需要 3 个参数：表达式、起点、终点');
+  return { exprAst: args[0], aAst: args[1], bAst: args[2] };
+}
+
+function explicitDisplay(label, exprText, aText, bText) {
+  if (aText != null && bText != null) {
+    return label + '(x) = ' + prettyMath(exprText) + '　(' + prettyMath(aText) + ' ≤ x ≤ ' + prettyMath(bText) + ')';
+  }
+  return label + '(x) = ' + prettyMath(exprText);
+}
+
+function parseDefinition(raw, opts = {}) {
+  const clean = String(raw).trim();
+  if (!clean) throw new ParseError('请输入表达式');
+  const existingId = opts.existingId || null;
+
+  const cmd = /^([A-Za-z]+)\s*\(([\s\S]*)\)$/.exec(clean);
+  if (cmd) {
+    const name = cmd[1].toLowerCase();
+    if (name === 'curve') return parseCurveDefinition(clean, cmd[2], opts);
+    if (name === 'function') return parseFunctionDefinition(clean, cmd[2], opts);
+    if (['derivative', 'root', 'zeros', 'extremum', 'intersect'].includes(name)) {
+      throw new ParseError('命令 ' + name + '() 请单独输入执行，不要赋值给函数');
+    }
+  }
+
+  const ops = topLevelOps(clean);
+  if (ops.length > 1) throw new ParseError('一次只能输入一个方程或不等式，多个条件请用 and 连接');
+  if (ops.length === 1) {
+    const { op, i } = ops[0];
+    const lhsText = clean.slice(0, i).trim();
+    const rhsText = clean.slice(i + op.length).trim();
+    if (!lhsText || !rhsText) throw new ParseError('符号两侧都需要表达式');
+    if (op === '=' || op === '==') return parseEquation(clean, lhsText, rhsText, opts);
+    return parseInequality(clean, lhsText, rhsText, op, opts);
+  }
+
+  const ast = parseExpression(clean);
+  if (collectVars(ast).has('y')) {
+    throw new ParseError('含 y 的表达式请写成方程，例如 x^2+y^2=25');
+  }
+  return makeBareExplicit(clean, ast, opts);
+}
+
+function makeBareExplicit(clean, ast, opts) {
+  const label = opts.label || nextFunctionLabel();
+  assertLabelFree(label, opts.existingId || null);
+  compile(ast);
+  const params = paramsOf([ast], ['x']);
+  ensureSliders(params, opts);
+  return {
+    kind: 'explicit',
+    label,
+    raw: clean,
+    display: explicitDisplay(label, clean, null, null),
+    ast,
+    domainAst: null,
+    params,
+    editable: true
+  };
+}
+
+function parseEquation(clean, lhsText, rhsText, opts) {
+  const lhsClean = lhsText.replace(/\s+/g, '');
+  const existingId = opts.existingId || null;
+  const fnMatch = /^([A-Za-z])\(([A-Za-z])\)$/.exec(lhsClean);
+
+  if (fnMatch) {
+    const label = fnMatch[1];
+    if (fnMatch[2].toLowerCase() !== 'x') throw new ParseError('目前自变量请使用 x');
+    if (/^[xyte]$/.test(label)) throw new ParseError('不能使用 ' + label + ' 作为函数名');
+    assertLabelFree(label, existingId);
+    let ast = parseExpression(rhsText);
+    let domainAst = null;
+    let exprText = rhsText;
+    let aText = null;
+    let bText = null;
+    const fc = extractFunctionCall(ast);
+    if (fc) {
+      ast = fc.exprAst;
+      domainAst = [fc.aAst, fc.bAst];
+      const args = splitArgs(/^Function\s*\(([\s\S]*)\)$/i.exec(rhsText.trim())[1]);
+      exprText = args[0];
+      aText = args[1];
+      bText = args[2];
+    }
+    compile(ast);
+    if (domainAst) domainAst.forEach(compile);
+    const params = paramsOf([ast, ...(domainAst || [])], ['x']);
+    ensureSliders(params, opts);
+    return {
+      kind: 'explicit',
+      label,
+      raw: clean,
+      display: explicitDisplay(label, exprText, aText, bText),
+      ast,
+      domainAst,
+      params,
+      editable: true
+    };
+  }
+
+  if (lhsClean === 'y') {
+    const label = opts.label || nextFunctionLabel();
+    assertLabelFree(label, existingId);
+    let ast = parseExpression(rhsText);
+    let domainAst = null;
+    let exprText = rhsText;
+    let aText = null;
+    let bText = null;
+    const fc = extractFunctionCall(ast);
+    if (fc) {
+      ast = fc.exprAst;
+      domainAst = [fc.aAst, fc.bAst];
+      const args = splitArgs(/^Function\s*\(([\s\S]*)\)$/i.exec(rhsText.trim())[1]);
+      exprText = args[0];
+      aText = args[1];
+      bText = args[2];
+    }
+    compile(ast);
+    if (domainAst) domainAst.forEach(compile);
+    const params = paramsOf([ast, ...(domainAst || [])], ['x']);
+    ensureSliders(params, opts);
+    return {
+      kind: 'explicit',
+      label,
+      raw: clean,
+      display: explicitDisplay(label, exprText, aText, bText),
+      ast,
+      domainAst,
+      params,
+      editable: true
+    };
+  }
+
+  if (lhsClean === 'r') {
+    const label = opts.label || nextPolarLabel();
+    assertLabelFree(label, existingId);
+    const ast = parseExpression(rhsText);
+    compile(ast);
+    const params = paramsOf([ast], ['t']);
+    ensureSliders(params, opts);
+    return {
+      kind: 'polar',
+      label,
+      raw: clean,
+      display: label + ': r = ' + prettyMath(rhsText),
+      ast,
+      params,
+      editable: true
+    };
+  }
+
+  const lhsAst = parseExpression(lhsText);
+  const rhsAst = parseExpression(rhsText);
+  const ast = A.sub(lhsAst, rhsAst);
+  compile(ast);
+  const params = paramsOf([ast], ['x', 'y']);
+  ensureSliders(params, opts);
+  const label = opts.label || nextConicLabel();
+  assertLabelFree(label, existingId);
+  return {
+    kind: 'implicit',
+    label,
+    raw: clean,
+    display: label + ': ' + prettyMath(clean),
+    ast,
+    params,
+    editable: true
+  };
+}
+
+function parseInequality(clean, lhsText, rhsText, op, opts) {
+  const existingId = opts.existingId || null;
+  const lhsAst = parseExpression(lhsText);
+  const rhsAst = parseExpression(rhsText);
+  const ast = { type: 'compare', op, a: lhsAst, b: rhsAst };
+  const boundaryAst = A.sub(lhsAst, rhsAst);
+  compile(ast);
+  compile(boundaryAst);
+  const params = paramsOf([ast], ['x', 'y']);
+  ensureSliders(params, opts);
+  const label = opts.label || nextRegionLabel();
+  assertLabelFree(label, existingId);
+  return {
+    kind: 'inequality',
+    label,
+    raw: clean,
+    display: label + ': ' + prettyMath(clean),
+    ast,
+    boundaryAst,
+    params,
+    editable: true
+  };
+}
+
+function parseFunctionDefinition(clean, inner, opts) {
+  const args = splitArgs(inner);
+  if (args.length !== 3) throw new ParseError('Function 需要 3 个参数：Function(表达式, 起点, 终点)');
+  const ast = parseExpression(args[0]);
+  const aAst = parseExpression(args[1]);
+  const bAst = parseExpression(args[2]);
+  compile(ast); compile(aAst); compile(bAst);
+  const label = opts.label || nextFunctionLabel();
+  assertLabelFree(label, opts.existingId || null);
+  const params = paramsOf([ast, aAst, bAst], ['x']);
+  ensureSliders(params, opts);
+  return {
+    kind: 'explicit',
+    label,
+    raw: clean,
+    display: explicitDisplay(label, args[0], args[1], args[2]),
+    ast,
+    domainAst: [aAst, bAst],
+    params,
+    editable: true
+  };
+}
+
+function parseCurveDefinition(clean, inner, opts) {
+  const args = splitArgs(inner);
+  if (args.length !== 4 && args.length !== 5) {
+    throw new ParseError('Curve 用法：Curve(x(t), y(t), t, 起点, 终点)');
+  }
+  let xText, yText, t1Text, t2Text;
+  if (args.length === 5) {
+    xText = args[0]; yText = args[1];
+    const pname = args[2].trim().toLowerCase();
+    if (!['t', 'theta', 'θ'].includes(pname)) throw new ParseError('参数名请使用 t 或 θ');
+    t1Text = args[3]; t2Text = args[4];
+  } else {
+    xText = args[0]; yText = args[1]; t1Text = args[2]; t2Text = args[3];
+  }
+  const astX = parseExpression(xText);
+  const astY = parseExpression(yText);
+  const aAst = parseExpression(t1Text);
+  const bAst = parseExpression(t2Text);
+  compile(astX); compile(astY); compile(aAst); compile(bAst);
+  const label = opts.label || nextParamLabel();
+  assertLabelFree(label, opts.existingId || null);
+  const params = paramsOf([astX, astY, aAst, bAst], ['t']);
+  ensureSliders(params, opts);
+  return {
+    kind: 'parametric',
+    label,
+    raw: clean,
+    display: label + ': ' + prettyMath(clean),
+    astX,
+    astY,
+    domainAst: [aAst, bAst],
+    params,
+    editable: true
+  };
+}
+
+/* ---------- 数值分析：零点、极值、交点 ---------- */
+function bisect(fn, S, lo, hi, flo) {
+  let fhi = fn(Object.assign({}, S, { x: hi }));
+  for (let k = 0; k < 70; k++) {
+    const mid = (lo + hi) / 2;
+    const fm = fn(Object.assign({}, S, { x: mid }));
+    if (!Number.isFinite(fm)) return null;
+    if (Math.abs(fm) < 1e-11) return mid;
+    if (flo * fm <= 0) { hi = mid; fhi = fm; }
+    else { lo = mid; flo = fm; }
+  }
+  const mid = (lo + hi) / 2;
+  const fm = fn(Object.assign({}, S, { x: mid }));
+  return Number.isFinite(fm) && Math.abs(fm) < 1e-4 ? mid : null;
+}
+
+function refineAbsMin(fn, S, a, b) {
+  let lo = a, hi = b;
+  for (let k = 0; k < 80; k++) {
+    const m1 = lo + (hi - lo) / 3;
+    const m2 = hi - (hi - lo) / 3;
+    const f1 = Math.abs(fn(Object.assign({}, S, { x: m1 })));
+    const f2 = Math.abs(fn(Object.assign({}, S, { x: m2 })));
+    if (!Number.isFinite(f1) || !Number.isFinite(f2)) return null;
+    if (f1 < f2) hi = m2;
+    else lo = m1;
+  }
+  const x = (lo + hi) / 2;
+  const y = fn(Object.assign({}, S, { x }));
+  return Number.isFinite(y) && Math.abs(y) < 1e-7 ? x : null;
+}
+
+function findRootValues(fn, S, a, b, limit = 20) {
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) return [];
+  if (a > b) { const t = a; a = b; b = t; }
+  const N = 1600;
+  const roots = [];
+  let px = a;
+  let py = fn(Object.assign({}, S, { x: px }));
+  let px2 = null;
+  let py2 = null;
+  for (let i = 1; i <= N; i++) {
+    const x = a + (b - a) * i / N;
+    const y = fn(Object.assign({}, S, { x }));
+    if (Number.isFinite(py) && Number.isFinite(y)) {
+      if (Math.abs(y) < 1e-9) {
+        roots.push(x);
+      } else if (py * y < 0) {
+        const r = bisect(fn, S, px, x, py);
+        if (r !== null) roots.push(r);
+      }
+    }
+    // 处理相切零点（如 x^2），扫描 |f| 的局部极小值
+    if (px2 !== null && Number.isFinite(py2) && Number.isFinite(py) && Number.isFinite(y)) {
+      const ay = Math.abs(py);
+      if (ay < 5e-3 && ay <= Math.abs(py2) && ay <= Math.abs(y)) {
+        const r = refineAbsMin(fn, S, px2, x);
+        if (r !== null) roots.push(r);
+      }
+    }
+    px2 = px; py2 = py;
+    px = x; py = y;
+  }
+  const uniq = [];
+  for (const r of roots) {
+    if (!Number.isFinite(r)) continue;
+    if (!uniq.some((q) => Math.abs(q - r) < 1e-6 * Math.max(1, Math.abs(r)))) uniq.push(r);
+    if (uniq.length >= limit) break;
+  }
+  return uniq.sort((m, n) => m - n);
+}
+
+function numericSlope(fn, S, x) {
+  const h = 1e-5 * Math.max(1, Math.abs(x));
+  const y1 = fn(Object.assign({}, S, { x: x + h }));
+  const y2 = fn(Object.assign({}, S, { x: x - h }));
+  return (y1 - y2) / (2 * h);
+}
+
+function bisectScalar(fn, lo, hi, flo) {
+  for (let k = 0; k < 80; k++) {
+    const mid = (lo + hi) / 2;
+    const fm = fn(mid);
+    if (!Number.isFinite(fm)) return null;
+    if (Math.abs(fm) < 1e-10) return mid;
+    if (flo * fm <= 0) hi = mid;
+    else { lo = mid; flo = fm; }
+  }
+  const mid = (lo + hi) / 2;
+  return Math.abs(fn(mid)) < 1e-5 ? mid : null;
+}
+
+function findExtremaPoints(fn, S, a, b, limit = 15) {
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) return [];
+  const N = 1400;
+  const dfn = (x) => numericSlope(fn, S, x);
+  const pts = [];
+  let px = a;
+  let pd = dfn(px);
+  for (let i = 1; i <= N; i++) {
+    const x = a + (b - a) * i / N;
+    const d = dfn(x);
+    if (Number.isFinite(pd) && Number.isFinite(d) && pd * d < 0) {
+      const r = bisectScalar(dfn, px, x, pd);
+      if (r !== null) {
+        const y = fn(Object.assign({}, S, { x: r }));
+        if (Number.isFinite(y)) {
+          if (!pts.some((p) => Math.abs(p.x - r) < 1e-5 * Math.max(1, Math.abs(r)))) {
+            pts.push({ x: r, y });
+          }
+        }
+      }
+    }
+    px = x; pd = d;
+    if (pts.length >= limit) break;
+  }
+  return pts.sort((m, n) => m.x - n.x);
+}
+
+function makePointDesc(x, y, sourceText, reserved = null) {
+  const label = nextPointLabel(reserved);
+  if (reserved) reserved.add(label.toLowerCase());
+  return {
+    kind: 'point',
+    label,
+    x,
+    y,
+    raw: sourceText,
+    display: label + ' = (' + fmtShort(x) + ', ' + fmtShort(y) + ')',
+    source: sourceText,
+    params: [],
+    editable: false,
+    color: POINT_COLOR,
+    width: 0,
+    showLabel: true
+  };
+}
+
+function runAnalysisCommand(raw) {
+  const clean = String(raw).trim();
+  const m = /^([A-Za-z]+)\s*\(([\s\S]*)\)$/.exec(clean);
+  if (!m) return false;
+  const name = m[1].toLowerCase();
+  if (!['derivative', 'root', 'zeros', 'extremum', 'intersect'].includes(name)) return false;
+
+  const args = splitArgs(m[2]).map((s) => s.trim());
+  if (args.length === 0 || !args[0]) throw new ParseError('命令参数不能为空');
+
+  if (name === 'derivative') {
+    if (args.length !== 1) throw new ParseError('用法：Derivative(f)');
+    const src = resolveObject(args[0]);
+    if (!src || src.kind !== 'explicit') throw new ParseError('Derivative 需要引用一个函数，例如 Derivative(f)');
+    const dast = diff(src.ast, 'x');
+    compile(dast);
+    const label = nextFunctionLabel();
+    const params = Array.from(new Set([...paramsOf([dast], ['x']), ...(src.params || [])]));
+    ensureSliders(params);
+    const desc = {
+      kind: 'explicit',
+      label,
+      raw: 'Derivative(' + src.label + ')',
+      display: label + '(x) = d/dx (' + src.label + '(x))',
+      ast: dast,
+      domainAst: src.domainAst || null,
+      params,
+      editable: false,
+      color: pickColor()
+    };
+    addObjects([desc], false, '已创建导函数 ' + label);
+    return true;
+  }
+
+  if (name === 'root' || name === 'zeros') {
+    if (args.length !== 1) throw new ParseError('用法：Root(f)');
+    const src = resolveObject(args[0]);
+    if (!src || src.kind !== 'explicit') throw new ParseError('Root 需要引用一个函数，例如 Root(f)');
+    const [a, b] = analysisRange(src);
+    const roots = findRootValues(src.fn, scope, a, b);
+    if (!roots.length) throw new ParseError('当前视图内没有找到 ' + src.label + ' 的零点');
+    const reserved = new Set();
+    const descs = roots.map((x) => makePointDesc(x, 0, 'Root(' + src.label + ')', reserved));
+    addObjects(descs, false, '找到 ' + descs.length + ' 个零点');
+    return true;
+  }
+
+  if (name === 'extremum') {
+    if (args.length !== 1) throw new ParseError('用法：Extremum(f)');
+    const src = resolveObject(args[0]);
+    if (!src || src.kind !== 'explicit') throw new ParseError('Extremum 需要引用一个函数，例如 Extremum(f)');
+    const [a, b] = analysisRange(src);
+    const pts = findExtremaPoints(src.fn, scope, a, b);
+    if (!pts.length) throw new ParseError('当前视图内没有找到 ' + src.label + ' 的极值点');
+    const reserved = new Set();
+    const descs = pts.map((p) => makePointDesc(p.x, p.y, 'Extremum(' + src.label + ')', reserved));
+    addObjects(descs, false, '找到 ' + descs.length + ' 个极值点');
+    return true;
+  }
+
+  if (name === 'intersect') {
+    if (args.length !== 2) throw new ParseError('用法：Intersect(f, g)');
+    const f = resolveObject(args[0]);
+    const g = resolveObject(args[1]);
+    if (!f || !g || f.kind !== 'explicit' || g.kind !== 'explicit') {
+      throw new ParseError('Intersect 需要引用两个函数，例如 Intersect(f, g)');
+    }
+    let a = worldX(0);
+    let b = worldX(canvasWidth);
+    [f, g].forEach((o) => {
+      const d = getDomain(o);
+      if (d) { a = Math.max(a, d[0]); b = Math.min(b, d[1]); }
+    });
+    if (a > b) throw new ParseError('两个函数的定义域没有重叠');
+    const h = (S) => f.fn(S) - g.fn(S);
+    const xs = findRootValues(h, scope, a, b);
+    if (!xs.length) throw new ParseError('当前视图内两个函数没有交点');
+    const reserved = new Set();
+    const descs = xs.map((x) => {
+      const y = f.fn(Object.assign({}, scope, { x }));
+      return makePointDesc(x, y, 'Intersect(' + f.label + ', ' + g.label + ')', reserved);
+    });
+    addObjects(descs, false, '找到 ' + descs.length + ' 个交点');
+    return true;
+  }
+
+  return false;
+}
+
+/* ---------- 添加对象 ---------- */
+function addObjects(descs, selectFirst = false, toastText = '') {
+  const created = [];
+  descs.forEach((desc, idx) => {
+    const data = Object.assign({
+      id: nextId(),
+      color: pickColor(),
+      width: 2.2,
+      dash: false,
+      visible: true,
+      showLabel: true,
+      editable: true
+    }, desc);
+    const o = hydrateObject(data);
+    objects.push(o);
+    created.push(o);
+    if (selectFirst && idx === 0) selectedId = o.id;
+  });
+  syncScope();
+  commitState();
+  renderAll();
+  if (toastText) showToast(toastText);
+  return created;
+}
+
+/* ============================================================
+   4. 画布绘制
+   ============================================================ */
+const board = $('#board');
+const ctx = board.getContext('2d');
+const stage = $('#stage');
+let canvasWidth = 800;
+let canvasHeight = 600;
+let dpr = 1;
+
+function worldX(px) { return view.cx + (px - canvasWidth / 2) / view.scaleX; }
+function worldY(py) { return view.cy - (py - canvasHeight / 2) / view.scaleY; }
+function screenX(x) { return canvasWidth / 2 + (x - view.cx) * view.scaleX; }
+function screenY(y) { return canvasHeight / 2 - (y - view.cy) * view.scaleY; }
+
+function resizeCanvas() {
+  const rect = stage.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvasWidth = Math.max(10, Math.round(rect.width));
+  canvasHeight = Math.max(10, Math.round(rect.height));
+  board.width = Math.round(canvasWidth * dpr);
+  board.height = Math.round(canvasHeight * dpr);
+  board.style.width = canvasWidth + 'px';
+  board.style.height = canvasHeight + 'px';
+  renderCanvas();
+  clampFloatingPositions();
+}
+
+function niceGridStep(scale) {
+  const target = 76;
+  const raw = target / scale;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  let mult = 1;
+  if (norm > 5) mult = 10;
+  else if (norm > 2) mult = 5;
+  else if (norm > 1) mult = 2;
+  return mult * mag;
+}
+
+function tickText(v, step) {
+  const dec = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
+  let s = v.toFixed(dec);
+  if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  if (s === '-0') s = '0';
+  return s;
+}
+
+function drawGrid() {
+  const stepX = niceGridStep(view.scaleX);
+  const stepY = niceGridStep(view.scaleY);
+  const xmin = worldX(0), xmax = worldX(canvasWidth);
+  const ymin = worldY(canvasHeight), ymax = worldY(0);
+  const minorPxX = stepX * view.scaleX / 5;
+  const minorPxY = stepY * view.scaleY / 5;
+
+  if (view.grid) {
+    const minorX = stepX / 5;
+    const minorY = stepY / 5;
+    if (minorPxX >= 11 || minorPxY >= 11) {
+      ctx.save();
+      ctx.strokeStyle = '#f2f4f6';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (minorPxX >= 11) {
+        const ix0 = Math.ceil(xmin / minorX), ix1 = Math.floor(xmax / minorX);
+        for (let i = ix0; i <= ix1; i++) {
+          if (Math.abs(i % 5) < 1e-9) continue;
+          const px = Math.round(screenX(i * minorX)) + 0.5;
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, canvasHeight);
+        }
+      }
+      if (minorPxY >= 11) {
+        const iy0 = Math.ceil(ymin / minorY), iy1 = Math.floor(ymax / minorY);
+        for (let i = iy0; i <= iy1; i++) {
+          if (Math.abs(i % 5) < 1e-9) continue;
+          const py = Math.round(screenY(i * minorY)) + 0.5;
+          ctx.moveTo(0, py);
+          ctx.lineTo(canvasWidth, py);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.strokeStyle = '#e4e8ec';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const ix0 = Math.ceil(xmin / stepX), ix1 = Math.floor(xmax / stepX);
+    for (let i = ix0; i <= ix1; i++) {
+      if (i === 0) continue;
+      const px = Math.round(screenX(i * stepX)) + 0.5;
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, canvasHeight);
+    }
+    const iy0 = Math.ceil(ymin / stepY), iy1 = Math.floor(ymax / stepY);
+    for (let i = iy0; i <= iy1; i++) {
+      if (i === 0) continue;
+      const py = Math.round(screenY(i * stepY)) + 0.5;
+      ctx.moveTo(0, py);
+      ctx.lineTo(canvasWidth, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (!view.axes) return;
+
+  const axisX = screenX(0);
+  const axisY = screenY(0);
+  const xVisible = axisX >= 0 && axisX <= canvasWidth;
+  const yVisible = axisY >= 0 && axisY <= canvasHeight;
+
+  ctx.save();
+  ctx.strokeStyle = '#7b848e';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  if (yVisible) {
+    ctx.moveTo(0, axisY + 0.5);
+    ctx.lineTo(canvasWidth, axisY + 0.5);
+  }
+  if (xVisible) {
+    ctx.moveTo(axisX + 0.5, 0);
+    ctx.lineTo(axisX + 0.5, canvasHeight);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#7b848e';
+  if (yVisible) {
+    ctx.beginPath();
+    ctx.moveTo(canvasWidth - 1, axisY + 0.5);
+    ctx.lineTo(canvasWidth - 9, axisY - 4);
+    ctx.lineTo(canvasWidth - 9, axisY + 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (xVisible) {
+    ctx.beginPath();
+    ctx.moveTo(axisX + 0.5, 1);
+    ctx.lineTo(axisX - 4, 9);
+    ctx.lineTo(axisX + 5, 9);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = '#7b848e';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (yVisible) {
+    for (let i = Math.ceil(xmin / stepX); i <= Math.floor(xmax / stepX); i++) {
+      if (i === 0) continue;
+      const px = Math.round(screenX(i * stepX)) + 0.5;
+      ctx.moveTo(px, axisY - 3.5);
+      ctx.lineTo(px, axisY + 3.5);
+    }
+  }
+  if (xVisible) {
+    for (let i = Math.ceil(ymin / stepY); i <= Math.floor(ymax / stepY); i++) {
+      if (i === 0) continue;
+      const py = Math.round(screenY(i * stepY)) + 0.5;
+      ctx.moveTo(axisX - 3.5, py);
+      ctx.lineTo(axisX + 3.5, py);
+    }
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#89929b';
+  ctx.font = '10.5px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+  if (yVisible) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = Math.ceil(xmin / stepX); i <= Math.floor(xmax / stepX); i++) {
+      if (i === 0) continue;
+      const px = screenX(i * stepX);
+      if (px < 12 || px > canvasWidth - 12) continue;
+      ctx.fillText(tickText(i * stepX, stepX), px, Math.min(axisY + 7, canvasHeight - 14));
+    }
+  }
+  if (xVisible) {
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = Math.ceil(ymin / stepY); i <= Math.floor(ymax / stepY); i++) {
+      if (i === 0) continue;
+      const py = screenY(i * stepY);
+      if (py < 10 || py > canvasHeight - 10) continue;
+      ctx.fillText(tickText(i * stepY, stepY), Math.max(26, axisX - 7), py);
+    }
+  }
+  ctx.fillStyle = '#6e7781';
+  ctx.font = 'italic 12px "Cambria Math","Times New Roman",serif';
+  if (yVisible) {
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('x', canvasWidth - 4, axisY - 5);
+  }
+  if (xVisible) {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('y', axisX + 6, 4);
+  }
+  ctx.restore();
+}
+
+function drawLabel(text, x, y, color, size = 14.5, align = 'left') {
+  x = clamp(x, 4, canvasWidth - 4);
+  y = clamp(y, 12, canvasHeight - 8);
+  ctx.save();
+  ctx.font = 'italic ' + size + 'px "Cambria Math","Latin Modern Math","Times New Roman",serif';
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = 'rgba(255,255,255,.92)';
+  ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function strokeObjectPath(o, pathFn) {
+  pathFn();
+  if (o.id === selectedId && !o.preview) {
+    ctx.save();
+    ctx.strokeStyle = o.color;
+    ctx.globalAlpha = 0.18;
+    ctx.lineWidth = o.width + 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.strokeStyle = o.color;
+  ctx.globalAlpha = 0.96 * (o.opacity == null ? 1 : o.opacity);
+  ctx.lineWidth = o.width;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.setLineDash(o.dash ? [6, 5] : []);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawExplicitObject(o) {
+  const S = Object.assign({}, scope, o.previewScope || {});
+  const dom = getDomain(o);
+  const pts = [];
+  const path = () => {
+    ctx.beginPath();
+    let started = false;
+    let prevSy = 0;
+    for (let px = 0; px <= canvasWidth; px += 1) {
+      const x = worldX(px);
+      if (dom && (x < dom[0] - 1e-9 || x > dom[1] + 1e-9)) {
+        started = false;
+        continue;
+      }
+      S.x = x;
+      let y;
+      try { y = o.fn(S); } catch (e) { y = NaN; }
+      if (!Number.isFinite(y)) { started = false; continue; }
+      const sy = screenY(y);
+      if (!Number.isFinite(sy) || Math.abs(sy) > 1e6) { started = false; continue; }
+      if (!started) {
+        ctx.moveTo(px, sy);
+        started = true;
+      } else if (Math.abs(sy - prevSy) > canvasHeight * 2.4) {
+        ctx.moveTo(px, sy);
+      } else {
+        ctx.lineTo(px, sy);
+      }
+      pts.push([px, sy]);
+      prevSy = sy;
+    }
+  };
+  strokeObjectPath(o, path);
+  o._pts = pts;
+
+  if (o.showLabel) {
+    let found = null;
+    for (let px = Math.floor(canvasWidth * 0.82); px > canvasWidth * 0.18; px -= 6) {
+      const x = worldX(px);
+      if (dom && (x < dom[0] || x > dom[1])) continue;
+      S.x = x;
+      let y;
+      try { y = o.fn(S); } catch (e) { continue; }
+      if (!Number.isFinite(y)) continue;
+      const py = screenY(y);
+      if (py > 18 && py < canvasHeight - 18) { found = [px, py]; break; }
+    }
+    if (found) drawLabel(o.label, found[0] + 9, found[1] - 10, o.color);
+  }
+}
+
+function drawPolarObject(o) {
+  const S = Object.assign({}, scope);
+  const N = 2400;
+  const pts = [];
+  let labelPt = null;
+  const path = () => {
+    ctx.beginPath();
+    let started = false;
+    let prevX = 0, prevY = 0;
+    for (let i = 0; i <= N; i++) {
+      const t = Math.PI * 2 * i / N;
+      S.t = t;
+      let r;
+      try { r = o.fn(S); } catch (e) { r = NaN; }
+      if (!Number.isFinite(r) || Math.abs(r) > 1e7) { started = false; continue; }
+      const x = r * Math.cos(t);
+      const y = r * Math.sin(t);
+      const px = screenX(x);
+      const py = screenY(y);
+      if (!Number.isFinite(px) || !Number.isFinite(py)) { started = false; continue; }
+      if (!started) {
+        ctx.moveTo(px, py);
+        started = true;
+      } else if (Math.hypot(px - prevX, py - prevY) > Math.max(canvasWidth, canvasHeight) * 2.5) {
+        ctx.moveTo(px, py);
+      } else {
+        ctx.lineTo(px, py);
+      }
+      pts.push([px, py]);
+      if (!labelPt && i > N * 0.62 && px > 20 && px < canvasWidth - 20 && py > 20 && py < canvasHeight - 20) {
+        labelPt = [px, py];
+      }
+      prevX = px; prevY = py;
+    }
+  };
+  strokeObjectPath(o, path);
+  o._pts = pts;
+  if (o.showLabel && labelPt) drawLabel(o.label, labelPt[0] + 9, labelPt[1] - 10, o.color);
+}
+
+function drawParametricObject(o) {
+  const dom = getDomain(o) || [0, Math.PI * 2];
+  const S = Object.assign({}, scope);
+  const N = 2600;
+  const pts = [];
+  let labelPt = null;
+  const path = () => {
+    ctx.beginPath();
+    let started = false;
+    let prevX = 0, prevY = 0;
+    for (let i = 0; i <= N; i++) {
+      const t = dom[0] + (dom[1] - dom[0]) * i / N;
+      S.t = t;
+      let x, y;
+      try { x = o.fnX(S); y = o.fnY(S); } catch (e) { x = NaN; y = NaN; }
+      const px = screenX(x);
+      const py = screenY(y);
+      if (!Number.isFinite(px) || !Number.isFinite(py)) { started = false; continue; }
+      if (!started) {
+        ctx.moveTo(px, py);
+        started = true;
+      } else if (Math.hypot(px - prevX, py - prevY) > Math.max(canvasWidth, canvasHeight) * 2.5) {
+        ctx.moveTo(px, py);
+      } else {
+        ctx.lineTo(px, py);
+      }
+      pts.push([px, py]);
+      if (!labelPt && i > N * 0.55 && px > 20 && px < canvasWidth - 20 && py > 20 && py < canvasHeight - 20) {
+        labelPt = [px, py];
+      }
+      prevX = px; prevY = py;
+    }
+  };
+  strokeObjectPath(o, path);
+  o._pts = pts;
+  if (o.showLabel && labelPt) drawLabel(o.label, labelPt[0] + 9, labelPt[1] - 10, o.color);
+}
+
+function implicitPath(fn, S, cell = 5, out = null) {
+  const cols = Math.ceil(canvasWidth / cell);
+  const rows = Math.ceil(canvasHeight / cell);
+  const stride = cols + 1;
+  const vals = new Float64Array(stride * (rows + 1));
+  for (let j = 0; j <= rows; j++) {
+    const y = worldY(j * cell);
+    for (let i = 0; i <= cols; i++) {
+      const x = worldX(i * cell);
+      S.x = x; S.y = y;
+      let v;
+      try { v = fn(S); } catch (e) { v = NaN; }
+      vals[j * stride + i] = typeof v === 'boolean' ? (v ? 1 : -1) : v;
+    }
+  }
+  const get = (i, j) => vals[j * stride + i];
+  const cross = (a, b) => Number.isFinite(a) && Number.isFinite(b) && ((a <= 0 && b > 0) || (b <= 0 && a > 0));
+  const edge = (ia, ja, ib, jb, va, vb) => {
+    const t = Math.abs(va - vb) < 1e-15 ? 0.5 : va / (va - vb);
+    return [(ia + (ib - ia) * t) * cell, (ja + (jb - ja) * t) * cell];
+  };
+
+  ctx.beginPath();
+  let first = null;
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const v00 = get(i, j), v10 = get(i + 1, j), v01 = get(i, j + 1), v11 = get(i + 1, j + 1);
+      const pts = [];
+      if (cross(v00, v10)) pts.push(edge(i, j, i + 1, j, v00, v10));
+      if (cross(v10, v11)) pts.push(edge(i + 1, j, i + 1, j + 1, v10, v11));
+      if (cross(v01, v11)) pts.push(edge(i, j + 1, i + 1, j + 1, v01, v11));
+      if (cross(v00, v01)) pts.push(edge(i, j, i, j + 1, v00, v01));
+      if (pts.length === 2) {
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.lineTo(pts[1][0], pts[1][1]);
+        if (out) { out.push(pts[0]); out.push(pts[1]); }
+        if (!first) first = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+      } else if (pts.length === 4) {
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.moveTo(pts[2][0], pts[2][1]);
+        ctx.lineTo(pts[3][0], pts[3][1]);
+        if (out) { out.push(pts[0]); out.push(pts[1]); out.push(pts[2]); out.push(pts[3]); }
+        if (!first) first = [pts[0][0], pts[0][1]];
+      }
+    }
+  }
+  return first;
+}
+
+function drawImplicitObject(o) {
+  const S = Object.assign({}, scope);
+  const pts = [];
+  let first = null;
+  const path = () => { first = implicitPath(o.fn, S, 5, pts); };
+  path();
+  o._pts = pts;
+  if (o.id === selectedId) {
+    ctx.save();
+    ctx.strokeStyle = o.color;
+    ctx.globalAlpha = 0.16;
+    ctx.lineWidth = o.width + 7;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.strokeStyle = o.color;
+  ctx.globalAlpha = 0.96 * (o.opacity == null ? 1 : o.opacity);
+  ctx.lineWidth = o.width;
+  ctx.lineCap = 'round';
+  ctx.setLineDash(o.dash ? [6, 5] : []);
+  ctx.stroke();
+  ctx.restore();
+  if (o.showLabel && first) drawLabel(o.label, first[0] + 9, first[1] - 10, o.color);
+}
+
+function drawInequalityObject(o) {
+  const S = Object.assign({}, scope);
+  const cell = 6;
+  const cols = Math.ceil(canvasWidth / cell);
+  const rows = Math.ceil(canvasHeight / cell);
+  ctx.save();
+  ctx.beginPath();
+  for (let j = 0; j < rows; j++) {
+    const y = worldY((j + 0.5) * cell);
+    for (let i = 0; i < cols; i++) {
+      const x = worldX((i + 0.5) * cell);
+      S.x = x; S.y = y;
+      let v;
+      try { v = o.fn(S); } catch (e) { v = false; }
+      if (truthy(v)) ctx.rect(i * cell, j * cell, cell + 0.4, cell + 0.4);
+    }
+  }
+  ctx.globalAlpha = o.id === selectedId ? 0.24 : 0.16;
+  ctx.fillStyle = o.color;
+  ctx.fill();
+  ctx.restore();
+
+  let first = null;
+  const path = () => { first = implicitPath(o.boundaryFn, S, 5); };
+  path();
+  ctx.save();
+  ctx.strokeStyle = o.color;
+  ctx.globalAlpha = 0.9;
+  ctx.lineWidth = Math.max(1.6, o.width - 0.4);
+  ctx.lineCap = 'round';
+  ctx.setLineDash(o.dash ? [6, 5] : []);
+  ctx.stroke();
+  ctx.restore();
+  if (o.showLabel && first) drawLabel(o.label, first[0] + 9, first[1] - 10, o.color);
+}
+
+function drawPointObject(o) {
+  const px = screenX(o.x);
+  const py = screenY(o.y);
+  if (px < -30 || px > canvasWidth + 30 || py < -30 || py > canvasHeight + 30) return;
+  ctx.save();
+  if (o.id === selectedId) {
+    ctx.beginPath();
+    ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+    ctx.strokeStyle = o.color;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.beginPath();
+  ctx.arc(px, py, 4.4, 0, Math.PI * 2);
+  ctx.fillStyle = o.color;
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.restore();
+  if (o.showLabel) drawLabel(o.label, px + 9, py - 10, o.color, 13.5);
+}
+
+function drawStrokes() {
+  const list = activeStroke ? strokes.concat([activeStroke]) : strokes;
+  if (!list.length) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const s of list) {
+    if (!s.points || s.points.length < 2) continue;
+    ctx.beginPath();
+    for (let i = 0; i < s.points.length; i++) {
+      const px = screenX(s.points[i].x);
+      const py = screenY(s.points[i].y);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = s.color;
+    ctx.globalAlpha = s.opacity;
+    ctx.lineWidth = s.width;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function renderCanvas() {
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+  drawGrid();
+
+  const active = objects.filter((o) => o.visible && !o.invalid && !(previewObject && o.id === editingId));
+
+  for (const o of active) {
+    if (o.kind === 'inequality') drawInequalityObject(o);
+  }
+  for (const o of active) {
+    if (o.kind === 'implicit') drawImplicitObject(o);
+  }
+  for (const o of active) {
+    if (o.kind === 'polar') drawPolarObject(o);
+  }
+  for (const o of active) {
+    if (o.kind === 'parametric') drawParametricObject(o);
+  }
+  for (const o of active) {
+    if (o.kind === 'explicit') drawExplicitObject(o);
+  }
+  for (const o of active) {
+    if (o.kind === 'point') drawPointObject(o);
+  }
+  if (previewObject && previewObject.kind === 'explicit') drawExplicitObject(previewObject);
+  drawStrokes();
+
+  const sp = $('#scalePill');
+  if (sp) {
+    sp.textContent = 'x: 1 单位 = ' + Math.round(view.scaleX) + ' px · y: 1 单位 = ' + Math.round(view.scaleY) + ' px';
+  }
+  markIntersectionsDirty();
+}
+
+function zoomAt(px, py, factorX, factorY) {
+  if (factorY == null) factorY = factorX;
+  const wx = worldX(px);
+  const wy = worldY(py);
+  const nx = clamp(view.scaleX * factorX, 4, 900);
+  const ny = clamp(view.scaleY * factorY, 4, 900);
+  if (nx === view.scaleX && ny === view.scaleY) return;
+  view.scaleX = nx;
+  view.scaleY = ny;
+  view.cx = wx - (px - canvasWidth / 2) / nx;
+  view.cy = wy + (py - canvasHeight / 2) / ny;
+  renderCanvas();
+  syncSettingsControls();
+  saveProject();
+}
+
+function resetView() {
+  view.cx = 0;
+  view.cy = 0;
+  view.scaleX = 60;
+  view.scaleY = 60;
+  renderCanvas();
+  syncSettingsControls();
+  saveProject();
+}
+
+/* ============================================================
+   5. 代数区、滑块与全部交互
+   ============================================================ */
+const mainInput = $('#mainInput');
+const submitBtn = $('#submitBtn');
+const objectList = $('#objectList');
+const sliderList = $('#sliderList');
+const importFile = $('#importFile');
+
+const KIND_NAME = {
+  explicit: '函数',
+  implicit: '方程',
+  polar: '极坐标',
+  parametric: '参数方程',
+  inequality: '不等式区域',
+  point: '点'
+};
+
+function setMessage(text, info = false) {
+  const el = $('#inputMessage');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('info', !!info);
+}
+
+let toastTimer = null;
+function showToast(msg, isError = false) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('error', !!isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function updateUndoRedo() {
+  const u = $('#undoBtn');
+  const r = $('#redoBtn');
+  if (u) u.disabled = history.length <= 1;
+  if (r) r.disabled = redoStack.length === 0;
+}
+
+function syncToolbar() {
+  const g = $('#gridBtn');
+  const a = $('#axesBtn');
+  if (g) g.classList.toggle('active', view.grid);
+  if (a) a.classList.toggle('active', view.axes);
+}
+
+function updateEmptyState() {
+  const empty = objects.length === 0 && !previewObject;
+  const el = $('#emptyList');
+  if (el) el.classList.toggle('hidden', !empty);
+  if (objectList) objectList.classList.toggle('hidden', empty);
+  const count = $('#objCount');
+  if (count) count.textContent = objects.length;
+}
+
+function objectRowHTML(o, ghost = false) {
+  const sel = o.id === selectedId && !ghost;
+  const kind = KIND_NAME[o.kind] || '对象';
+  let sub = kind;
+  if (o.source) sub += ' · ' + o.source;
+  if (o.invalid) sub += ' · 解析失败';
+  if (ghost) sub = '预览 · ' + sub;
+
+  let html = '<div class="obj ' + (sel ? 'selected ' : '') + (ghost ? 'previewing ' : '') + (o.visible ? '' : 'hidden-obj') + '" data-id="' + o.id + '">' +
+    '<div class="obj-line">' +
+      '<span class="obj-color" style="background:' + o.color + '"></span>' +
+      '<div class="obj-text">' +
+        '<div class="eq" style="color:' + o.color + '">' + esc(o.display || o.label) + '</div>' +
+        '<div class="obj-sub">' + esc(sub) + '</div>' +
+      '</div>' +
+      (ghost ? '' : '<div class="obj-actions">' +
+        '<button class="icon-btn" data-act="toggle" title="' + (o.visible ? '隐藏' : '显示') + '">' + (o.visible ? ICONS.eye : ICONS.eyeOff) + '</button>' +
+        (o.editable ? '<button class="icon-btn" data-act="edit" title="编辑定义">' + ICONS.pencil + '</button>' : '') +
+        '<button class="icon-btn danger" data-act="delete" title="删除">' + ICONS.trash + '</button>' +
+      '</div>') +
+    '</div>';
+
+  if (sel) {
+    html += '<div class="obj-style">' +
+      '<div class="swatches">' + COLORS.map((c) =>
+        '<button class="swatch ' + (c === o.color ? 'active' : '') + '" data-act="color" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>'
+      ).join('') + '</div>';
+
+    html += '<label class="style-color" title="自定义颜色">' +
+      '<input type="color" data-act="colorpick" value="' + esc(o.color) + '">' +
+      '<span>颜色</span>' +
+      '</label>';
+
+    if (o.kind !== 'point') {
+      html += '<div class="width-row" title="线条粗细">' +
+        '<span>线宽</span>' +
+        '<input type="range" min="1" max="8" step="0.1" value="' + o.width + '" data-act="widthrange">' +
+        '<b>' + Number(o.width).toFixed(1) + '</b>' +
+        '</div>' +
+      '<button class="chip-toggle ' + (o.dash ? 'active' : '') + '" data-act="dash">虚线</button>';
+    }
+
+    html += '<button class="chip-toggle ' + (o.showLabel ? 'active' : '') + '" data-act="label">标签</button>' +
+      '</div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function renderObjectList() {
+  if (!objectList) return;
+  let html = objects.map((o) =>
+    previewObject && o.id === editingId ? objectRowHTML(previewObject, true) : objectRowHTML(o)
+  ).join('');
+  if (previewObject && editingId == null) html += objectRowHTML(previewObject, true);
+  objectList.innerHTML = html;
+  $('#objCount').textContent = objects.length;
+  updateEmptyState();
+}
+
+function sliderValueText(v) {
+  return String(Number(Number(v).toFixed(4)));
+}
+
+function renderSliders() {
+  const section = $('#sliderSection');
+  if (!section) return;
+  const split = $('#splitSliders');
+  if (!sliders.length) {
+    section.classList.add('hidden');
+    if (split) split.classList.add('hidden');
+    sliderList.innerHTML = '';
+    return;
+  }
+  section.classList.remove('hidden');
+  if (split) split.classList.remove('hidden');
+  $('#sliderCount').textContent = sliders.length;
+  sliderList.innerHTML = sliders.map((s) => {
+    const v = clamp(s.value, s.min, s.max);
+    return '<div class="slider-row" data-name="' + esc(s.name) + '">' +
+      '<div class="slider-head">' +
+        '<span class="slider-name">' + esc(s.name) + '</span>' +
+        '<input class="slider-value" type="number" step="' + s.step + '" value="' + sliderValueText(s.value) + '" data-act="value">' +
+        '<div class="slider-actions"><button class="icon-btn" data-act="delete" title="删除参数">' + ICONS.x + '</button></div>' +
+      '</div>' +
+      '<input class="slider-range" type="range" min="' + s.min + '" max="' + s.max + '" step="' + s.step + '" value="' + v + '" data-act="range">' +
+      '<div class="slider-bounds">' +
+        '<input type="number" value="' + s.min + '" data-act="min">' +
+        '<span>到</span>' +
+        '<input type="number" value="' + s.max + '" data-act="max">' +
+        '<span class="slider-step-label">步长</span>' +
+        '<input class="slider-step" type="number" min="0.000001" step="any" value="' + s.step + '" data-act="step">' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderAll() {
+  renderObjectList();
+  renderSliders();
+  updateEmptyState();
+  syncToolbar();
+  updateUndoRedo();
+  renderCanvas();
+}
+
+function scrollSelectedIntoView() {
+  if (selectedId == null) return;
+  requestAnimationFrame(() => {
+    const row = objectList.querySelector('.obj[data-id="' + selectedId + '"]');
+    if (row) row.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function selectObject(id) {
+  if (editingId && editingId !== id) cancelEdit(false);
+  selectedId = id;
+  renderObjectList();
+  renderCanvas();
+  scrollSelectedIntoView();
+}
+
+function deleteObject(id) {
+  const o = objects.find((x) => x.id === id);
+  if (!o) return;
+  if (editingId === id) cancelEdit(true);
+  if (paramWinId === id) closeParamWindow();
+  objects = objects.filter((x) => x.id !== id);
+  if (selectedId === id) selectedId = null;
+  hideIntersectPopup();
+  syncScope();
+  commitState();
+  renderAll();
+  showToast('已删除 ' + o.label);
+}
+
+function beginEdit(id) {
+  const o = objects.find((x) => x.id === id);
+  if (!o || !o.editable) return;
+  if (editingId && editingId !== id) cancelEdit(false);
+  editingId = id;
+  selectedId = id;
+  mainInput.value = o.raw || o.display || '';
+  mainInput.classList.add('editing');
+  mainInput.placeholder = '编辑 ' + o.label + ' 的定义';
+  submitBtn.textContent = '保存';
+  setMessage('正在编辑 ' + o.label + ' · Enter 保存，Esc 取消', true);
+  renderObjectList();
+  renderCanvas();
+  scrollSelectedIntoView();
+  mainInput.focus();
+  mainInput.select();
+  buildPreview();
+}
+
+function cancelEdit(silent = false) {
+  editingId = null;
+  clearPreview(true);
+  if (!mainInput) return;
+  mainInput.classList.remove('editing');
+  mainInput.placeholder = '输入函数表达式';
+  submitBtn.textContent = '绘制';
+  if (!silent) {
+    mainInput.value = '';
+    setMessage('');
+  }
+  renderObjectList();
+  renderCanvas();
+}
+
+function submitInput() {
+  clearPreview();
+  const raw = mainInput.value.trim();
+  if (!raw) {
+    if (editingId) cancelEdit(false);
+    return;
+  }
+  try {
+    if (editingId) {
+      const old = objects.find((x) => x.id === editingId);
+      if (!old) { cancelEdit(false); return; }
+      const desc = parseDefinition(raw, { existingId: old.id, label: old.label });
+      const merged = Object.assign({}, desc, {
+        id: old.id,
+        color: old.color,
+        width: old.width,
+        dash: old.dash,
+        visible: old.visible,
+        showLabel: old.showLabel
+      });
+      const updated = hydrateObject(merged);
+      const idx = objects.findIndex((x) => x.id === old.id);
+      objects[idx] = updated;
+      selectedId = updated.id;
+      ensureSliders(updated.params || []);
+      if (paramWinId === updated.id) renderParamBody();
+      cancelEdit(true);
+      mainInput.value = '';
+      setMessage('');
+      commitState();
+      renderAll();
+      scrollSelectedIntoView();
+      showToast('已更新 ' + updated.label);
+      mainInput.focus();
+      return;
+    }
+
+    if (runAnalysisCommand(raw)) {
+      mainInput.value = '';
+      setMessage('');
+      mainInput.focus();
+      return;
+    }
+
+    const desc = parseDefinition(raw, {});
+    addObjects([desc], true);
+    scrollSelectedIntoView();
+    mainInput.value = '';
+    setMessage('');
+    mainInput.focus();
+  } catch (e) {
+    setMessage(e instanceof ParseError ? e.message : ('输入有误：' + (e.message || e)), false);
+    if (!(e instanceof ParseError)) console.error(e);
+  }
+}
+
+/* ---------- 实时预览 ---------- */
+function clearPreview(noRender = false) {
+  clearTimeout(previewTimer);
+  previewTimer = null;
+  const had = !!previewObject;
+  previewObject = null;
+  if (had && !noRender) {
+    renderObjectList();
+    renderCanvas();
+  }
+}
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(buildPreview, 60);
+}
+
+function buildPreview() {
+  previewTimer = null;
+  const raw = mainInput.value.trim();
+  if (!raw) {
+    clearPreview();
+    return;
+  }
+  let old = null;
+  if (editingId) {
+    old = objects.find((o) => o.id === editingId);
+    if (!old) {
+      clearPreview();
+      return;
+    }
+  }
+  let desc;
+  try {
+    desc = parseDefinition(raw, {
+      existingId: editingId || null,
+      label: old ? old.label : undefined,
+      preview: true
+    });
+  } catch (e) {
+    clearPreview();
+    return;
+  }
+  if (!desc || desc.kind !== 'explicit') {
+    clearPreview();
+    return;
+  }
+  const preview = hydrateObject(Object.assign({}, desc, {
+    id: old ? old.id : -1,
+    color: old ? old.color : COLORS[colorSeq % COLORS.length],
+    width: old ? old.width : 2.2,
+    dash: old ? old.dash : false,
+    visible: true,
+    showLabel: true,
+    editable: true,
+    opacity: 0.45,
+    preview: true
+  }));
+  if (preview.invalid) {
+    clearPreview();
+    return;
+  }
+  const missing = {};
+  (desc.params || []).forEach((p) => {
+    if (!(p in scope)) missing[p] = 1;
+  });
+  preview.previewScope = Object.keys(missing).length ? missing : null;
+  previewObject = preview;
+  renderObjectList();
+  renderCanvas();
+}
+
+/* ---------- 画布命中测试 ---------- */
+function nearestOnCanvas(px, py, maxDist = 14) {
+  let best = null;
+  for (const o of objects) {
+    if (!o.visible || o.invalid || o.kind === 'point' || o.kind === 'inequality') continue;
+    const pts = o._pts;
+    if (!pts || !pts.length) continue;
+    const step = pts.length > 1200 ? 3 : 1;
+    for (let i = 0; i < pts.length; i += step) {
+      const dx = pts[i][0] - px;
+      const dy = pts[i][1] - py;
+      const d2 = dx * dx + dy * dy;
+      if (!best || d2 < best.d2) best = { o, d2, i };
+    }
+  }
+  if (!best || Math.sqrt(best.d2) > maxDist) return null;
+
+  let x;
+  let y;
+  if (best.o.kind === 'explicit') {
+    x = worldX(px);
+    const dom = getDomain(best.o);
+    if (dom && (x < dom[0] || x > dom[1])) return null;
+    const S = Object.assign({}, scope, { x });
+    try { y = best.o.fn(S); } catch (e) { return null; }
+    if (!Number.isFinite(y) || Math.abs(screenY(y) - py) > maxDist) return null;
+  } else {
+    const p = best.o._pts[best.i];
+    x = worldX(p[0]);
+    y = worldY(p[1]);
+  }
+  return { object: best.o, x, y, dist: Math.sqrt(best.d2) };
+}
+
+function hitTest(px, py) {
+  for (let i = objects.length - 1; i >= 0; i--) {
+    const o = objects[i];
+    if (o.kind === 'point' && o.visible) {
+      const dx = screenX(o.x) - px;
+      const dy = screenY(o.y) - py;
+      if (Math.hypot(dx, dy) <= 13) return o.id;
+    }
+  }
+  const hit = nearestOnCanvas(px, py, 12);
+  return hit ? hit.object.id : null;
+}
+
+/* ---------- 交点、悬浮提示与参数窗 ---------- */
+function safeEval(obj, S) {
+  try {
+    const v = obj.fn(S);
+    return typeof v === 'boolean' ? (v ? 1 : -1) : v;
+  } catch (e) {
+    return NaN;
+  }
+}
+
+function bisectDiff(f, g, S, lo, hi) {
+  const F = Object.assign({}, S);
+  let flo = safeEval(f, Object.assign(F, { x: lo })) - safeEval(g, Object.assign(F, { x: lo }));
+  for (let k = 0; k < 44; k++) {
+    const mid = (lo + hi) / 2;
+    F.x = mid;
+    const fm = safeEval(f, F) - safeEval(g, F);
+    if (!Number.isFinite(fm)) return NaN;
+    if (fm === 0) return mid;
+    if ((flo < 0) !== (fm < 0)) {
+      hi = mid;
+    } else {
+      lo = mid;
+      flo = fm;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
+function computeIntersections() {
+  const list = objects.filter((o) => o.visible && !o.invalid && o.kind === 'explicit');
+  const out = [];
+  if (list.length < 2) return out;
+  const S = Object.assign({}, scope);
+  const x0 = worldX(0);
+  const x1 = worldX(canvasWidth);
+  const viewLo = Math.min(x0, x1);
+  const viewHi = Math.max(x0, x1);
+
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const f = list[i];
+      const g = list[j];
+      const df = getDomain(f);
+      const dg = getDomain(g);
+      let lo = viewLo;
+      let hi = viewHi;
+      if (df) { lo = Math.max(lo, df[0]); hi = Math.min(hi, df[1]); }
+      if (dg) { lo = Math.max(lo, dg[0]); hi = Math.min(hi, dg[1]); }
+      if (!(hi > lo)) continue;
+
+      const N = 800;
+      const xs = [];
+      const hs = [];
+      for (let k = 0; k <= N; k++) {
+        const x = lo + (hi - lo) * k / N;
+        S.x = x;
+        xs.push(x);
+        hs.push(safeEval(f, S) - safeEval(g, S));
+      }
+
+      const addRoot = (root) => {
+        if (!Number.isFinite(root)) return;
+        const F = Object.assign({}, S, { x: root });
+        const fy = safeEval(f, F);
+        const gy = safeEval(g, F);
+        if (!Number.isFinite(fy) || !Number.isFinite(gy) || Math.abs(fy - gy) > 1e-5) return;
+        const exists = out.some((p) => p.aId === f.id && p.bId === g.id && Math.abs(p.x - root) < 1e-6);
+        if (!exists) out.push({ aId: f.id, bId: g.id, x: root, y: (fy + gy) / 2 });
+      };
+
+      for (let k = 1; k <= N; k++) {
+        const h0 = hs[k - 1];
+        const h1 = hs[k];
+        if (!Number.isFinite(h0) || !Number.isFinite(h1)) continue;
+        if (h0 === 0) addRoot(xs[k - 1]);
+        else if (h1 === 0) addRoot(xs[k]);
+        else if ((h0 < 0) !== (h1 < 0)) addRoot(bisectDiff(f, g, S, xs[k - 1], xs[k]));
+      }
+
+      for (let k = 1; k < N; k++) {
+        const hm = hs[k];
+        if (!Number.isFinite(hm) || hm === 0 || Math.abs(hm) > 0.5) continue;
+        if (Math.abs(hm) > Math.abs(hs[k - 1]) || Math.abs(hm) > Math.abs(hs[k + 1])) continue;
+        let a = xs[k - 1];
+        let b = xs[k + 1];
+        const F = Object.assign({}, S);
+        for (let it = 0; it < 50; it++) {
+          const m1 = a + (b - a) / 3;
+          const m2 = b - (b - a) / 3;
+          F.x = m1;
+          const v1 = Math.abs(safeEval(f, F) - safeEval(g, F));
+          F.x = m2;
+          const v2 = Math.abs(safeEval(f, F) - safeEval(g, F));
+          if (v1 < v2) b = m2;
+          else a = m1;
+        }
+        const root = (a + b) / 2;
+        F.x = root;
+        if (Math.abs(safeEval(f, F) - safeEval(g, F)) < 1e-7) addRoot(root);
+      }
+    }
+  }
+  return out;
+}
+
+function markIntersectionsDirty() {
+  intersectionsDirty = true;
+  clearTimeout(intersectionTimer);
+  intersectionTimer = setTimeout(() => {
+    if (!intersectionsDirty) return;
+    intersectionsDirty = false;
+    intersections = computeIntersections();
+    if (currentIntersection) {
+      const still = intersections.find((p) => p.aId === currentIntersection.aId && p.bId === currentIntersection.bId &&
+        Math.abs(p.x - currentIntersection.x) < 1e-6);
+      if (still) showIntersectPopup(still);
+      else hideIntersectPopup();
+    }
+  }, 90);
+}
+
+function findIntersectionAt(px, py) {
+  if (intersectionsDirty) {
+    intersectionsDirty = false;
+    intersections = computeIntersections();
+  }
+  let best = null;
+  for (const it of intersections) {
+    const d = Math.hypot(screenX(it.x) - px, screenY(it.y) - py);
+    if (d <= 14 && (!best || d < best.d)) best = Object.assign({}, it, { d });
+  }
+  return best;
+}
+
+function hideIntersectPopup() {
+  currentIntersection = null;
+  const el = $('#intersectPopup');
+  if (el) el.classList.add('hidden');
+}
+
+function showIntersectPopup(it) {
+  const el = $('#intersectPopup');
+  if (!el) return;
+  const a = objects.find((o) => o.id === it.aId);
+  const b = objects.find((o) => o.id === it.bId);
+  if (!a || !b) { hideIntersectPopup(); return; }
+  currentIntersection = it;
+
+  const labels = $('#intersectLabels');
+  if (labels) {
+    labels.innerHTML =
+      '<div class="popup-line"><span class="dot" style="background:' + a.color + '"></span>' + esc(a.display || a.label) + '</div>' +
+      '<div class="popup-line"><span class="dot" style="background:' + b.color + '"></span>' + esc(b.display || b.label) + '</div>';
+  }
+  const coord = $('#intersectCoord');
+  if (coord) coord.textContent = '(' + formatNum(it.x) + ', ' + formatNum(it.y) + ')';
+
+  el.classList.remove('hidden');
+  const w = el.offsetWidth || 224;
+  const h = el.offsetHeight || 96;
+  let left = screenX(it.x) + 16;
+  let top = screenY(it.y) + 16;
+  if (left + w > canvasWidth - 8) left = screenX(it.x) - w - 16;
+  if (top + h > canvasHeight - 8) top = screenY(it.y) - h - 16;
+  el.style.left = clamp(left, 8, Math.max(8, canvasWidth - w - 8)) + 'px';
+  el.style.top = clamp(top, 8, Math.max(8, canvasHeight - h - 8)) + 'px';
+}
+
+function hideHoverTip() {
+  const tip = $('#hoverTip');
+  if (tip) tip.classList.add('hidden');
+}
+
+function showHoverTip(hit, px, py) {
+  const tip = $('#hoverTip');
+  if (!tip) return;
+  const dot = $('#hoverDot');
+  const text = $('#hoverText');
+  if (dot) dot.style.background = hit.object.color;
+  if (text) {
+    text.textContent = hit.object.label + '  (' + formatNum(hit.x) + ', ' + formatNum(hit.y) + ')';
+  }
+  tip.classList.remove('hidden');
+  const w = tip.offsetWidth || 130;
+  const h = tip.offsetHeight || 26;
+  let left = px + 14;
+  let top = py + 14;
+  if (left + w > canvasWidth - 8) left = px - w - 14;
+  if (top + h > canvasHeight - 8) top = py - h - 14;
+  tip.style.left = clamp(left, 8, Math.max(8, canvasWidth - w - 8)) + 'px';
+  tip.style.top = clamp(top, 8, Math.max(8, canvasHeight - h - 8)) + 'px';
+}
+
+function paramRowHTML(name) {
+  const s = sliders.find((x) => x.name === name) || ensureSlider(name);
+  const v = clamp(s.value, s.min, s.max);
+  return '<div class="slider-row" data-name="' + esc(name) + '">' +
+    '<div class="slider-head">' +
+      '<span class="slider-name">' + esc(name) + '</span>' +
+      '<input class="slider-value" type="number" step="' + s.step + '" value="' + sliderValueText(s.value) + '" data-act="value">' +
+    '</div>' +
+    '<input class="slider-range" type="range" min="' + s.min + '" max="' + s.max + '" step="' + s.step + '" value="' + v + '" data-act="range">' +
+    '<div class="slider-bounds">' +
+      '<input type="number" value="' + s.min + '" data-act="min">' +
+      '<span>到</span>' +
+      '<input type="number" value="' + s.max + '" data-act="max">' +
+      '<span class="slider-step-label">步长</span>' +
+      '<input class="slider-step" type="number" min="0.000001" step="any" value="' + s.step + '" data-act="step">' +
+    '</div>' +
+  '</div>';
+}
+
+function renderParamBody() {
+  const body = $('#paramBody');
+  const win = $('#paramWindow');
+  if (!body || !win) return;
+  const o = objects.find((x) => x.id === paramWinId);
+  if (!o) {
+    body.innerHTML = '';
+    win.classList.add('hidden');
+    paramWinId = null;
+    return;
+  }
+  const dot = $('#paramDot');
+  const title = $('#paramTitle');
+  if (dot) dot.style.background = o.color;
+  if (title) title.textContent = o.display || o.label;
+  if (!o.params || !o.params.length) {
+    body.innerHTML = '<div class="param-note">该函数没有可调参数</div>';
+    return;
+  }
+  body.innerHTML = o.params.map(paramRowHTML).join('');
+}
+
+function syncParamWindowValues() {
+  const body = $('#paramBody');
+  if (!body || paramWinId == null) return;
+  body.querySelectorAll('.slider-row').forEach((row) => {
+    const s = sliders.find((x) => x.name === row.dataset.name);
+    if (!s) return;
+    const range = row.querySelector('.slider-range');
+    const value = row.querySelector('.slider-value');
+    if (range) range.value = s.value;
+    if (value) value.value = sliderValueText(s.value);
+  });
+}
+
+function syncSliderRowValue(name) {
+  if (!sliderList) return;
+  const row = sliderList.querySelector('.slider-row[data-name="' + name + '"]');
+  if (!row) return;
+  const s = sliders.find((x) => x.name === name);
+  if (!s) return;
+  const range = row.querySelector('.slider-range');
+  const value = row.querySelector('.slider-value');
+  if (range) range.value = s.value;
+  if (value) value.value = sliderValueText(s.value);
+}
+
+function openParamWindow(id, ax, ay) {
+  const o = objects.find((x) => x.id === id);
+  const win = $('#paramWindow');
+  if (!o || !win) return;
+  paramWinId = id;
+  win.classList.remove('hidden');
+  renderParamBody();
+  const w = win.offsetWidth || 258;
+  const h = win.offsetHeight || 180;
+  let x = ax != null ? ax + 18 : (layout.paramWindow.x != null ? layout.paramWindow.x : 80);
+  let y = ay != null ? ay + 12 : (layout.paramWindow.y != null ? layout.paramWindow.y : 80);
+  x = clamp(x, 8, Math.max(8, canvasWidth - w - 8));
+  y = clamp(y, 8, Math.max(8, canvasHeight - h - 8));
+  win.style.left = x + 'px';
+  win.style.top = y + 'px';
+  layout.paramWindow = { x, y };
+  saveProject();
+}
+
+function closeParamWindow() {
+  const win = $('#paramWindow');
+  if (win) win.classList.add('hidden');
+  paramWinId = null;
+}
+
+function toggleSettingsPanel(force) {
+  const panel = $('#settingsPanel');
+  if (!panel) return;
+  const show = force == null ? panel.classList.contains('hidden') : !!force;
+  panel.classList.toggle('hidden', !show);
+  if (show) {
+    applyLayoutStyles();
+    syncSettingsControls();
+  }
+}
+
+function setPrecision(v) {
+  settings.precision = clamp(Math.round(Number(v) || 0), 0, 6);
+  syncSettingsControls();
+  hideHoverTip();
+  if (currentIntersection) showIntersectPopup(currentIntersection);
+  saveProject();
+}
+
+function clampFloatingPositions() {
+  const clampEl = (el, key, defX, defY) => {
+    if (!el || el.classList.contains('hidden')) return;
+    let x = el.offsetLeft;
+    let y = el.offsetTop;
+    const w = el.offsetWidth || 200;
+    const h = el.offsetHeight || 120;
+    x = clamp(x, 8, Math.max(8, canvasWidth - w - 8));
+    y = clamp(y, 8, Math.max(8, canvasHeight - h - 8));
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    if (key) layout[key] = { x, y };
+  };
+  const tb = $('.toolbar');
+  if (tb) {
+    const x = clamp(layout.toolbar.x, 8, Math.max(8, canvasWidth - (tb.offsetWidth || 220) - 8));
+    const y = clamp(layout.toolbar.y, 8, Math.max(8, canvasHeight - (tb.offsetHeight || 40) - 8));
+    layout.toolbar = { x, y };
+    tb.style.left = x + 'px';
+    tb.style.top = y + 'px';
+  }
+  clampEl($('#settingsPanel'), 'settings');
+  clampEl($('#paramWindow'), 'paramWindow');
+}
+
+function makeDraggable(el, handle, key) {
+  if (!el || !handle) return;
+  let st = null;
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    const r = el.getBoundingClientRect();
+    st = { id: e.pointerId, offX: e.clientX - r.left, offY: e.clientY - r.top };
+    handle.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!st || st.id !== e.pointerId) return;
+    const sr = stage.getBoundingClientRect();
+    const w = el.offsetWidth || 200;
+    const h = el.offsetHeight || 120;
+    const x = clamp(e.clientX - sr.left - st.offX, 8, Math.max(8, sr.width - w - 8));
+    const y = clamp(e.clientY - sr.top - st.offY, 8, Math.max(8, sr.height - h - 8));
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.right = 'auto';
+    layout[key] = { x, y };
+  });
+  const end = (e) => {
+    if (!st || st.id !== e.pointerId) return;
+    st = null;
+    el.classList.remove('dragging');
+    try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    saveProject();
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+  handle.addEventListener('lostpointercapture', end);
+}
+
+function initLayoutInteractions() {
+  const splitPanel = $('#splitPanel');
+  if (splitPanel) {
+    let st = null;
+    splitPanel.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      st = { id: e.pointerId, x: e.clientX, w: layout.panelW };
+      splitPanel.setPointerCapture(e.pointerId);
+      splitPanel.classList.add('dragging');
+      e.preventDefault();
+    });
+    splitPanel.addEventListener('pointermove', (e) => {
+      if (!st || st.id !== e.pointerId) return;
+      layout.panelW = clamp(st.w + (e.clientX - st.x), 260, Math.min(620, window.innerWidth * 0.62));
+      applyLayoutStyles();
+    });
+    const end = (e) => {
+      if (!st || st.id !== e.pointerId) return;
+      st = null;
+      splitPanel.classList.remove('dragging');
+      try { splitPanel.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      saveProject();
+    };
+    splitPanel.addEventListener('pointerup', end);
+    splitPanel.addEventListener('pointercancel', end);
+    splitPanel.addEventListener('lostpointercapture', end);
+  }
+
+  const splitSliders = $('#splitSliders');
+  if (splitSliders) {
+    let st = null;
+    splitSliders.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      st = { id: e.pointerId, y: e.clientY, h: layout.sliderH };
+      splitSliders.setPointerCapture(e.pointerId);
+      splitSliders.classList.add('dragging');
+      e.preventDefault();
+    });
+    splitSliders.addEventListener('pointermove', (e) => {
+      if (!st || st.id !== e.pointerId) return;
+      layout.sliderH = clamp(st.h - (e.clientY - st.y), 90, Math.min(420, canvasHeight * 0.6));
+      applyLayoutStyles();
+    });
+    const end = (e) => {
+      if (!st || st.id !== e.pointerId) return;
+      st = null;
+      splitSliders.classList.remove('dragging');
+      try { splitSliders.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      saveProject();
+    };
+    splitSliders.addEventListener('pointerup', end);
+    splitSliders.addEventListener('pointercancel', end);
+    splitSliders.addEventListener('lostpointercapture', end);
+  }
+
+  const toolbar = $('.toolbar');
+  const grip = $('#toolbarGrip');
+  if (toolbar && grip) {
+    let st = null;
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      st = { id: e.pointerId, offX: e.clientX - toolbar.getBoundingClientRect().left, offY: e.clientY - toolbar.getBoundingClientRect().top };
+      grip.setPointerCapture(e.pointerId);
+      toolbar.classList.add('dragging');
+      e.preventDefault();
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!st || st.id !== e.pointerId) return;
+      const sr = stage.getBoundingClientRect();
+      const w = toolbar.offsetWidth || 220;
+      const h = toolbar.offsetHeight || 40;
+      const x = clamp(e.clientX - sr.left - st.offX, 8, Math.max(8, sr.width - w - 8));
+      const y = clamp(e.clientY - sr.top - st.offY, 8, Math.max(8, sr.height - h - 8));
+      layout.toolbar = { x, y };
+      toolbar.style.left = x + 'px';
+      toolbar.style.top = y + 'px';
+    });
+    const end = (e) => {
+      if (!st || st.id !== e.pointerId) return;
+      st = null;
+      toolbar.classList.remove('dragging');
+      try { grip.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (toolMode === 'eraser') positionClearPanel();
+      saveProject();
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('lostpointercapture', end);
+    grip.addEventListener('dblclick', () => {
+      layout.toolbar = { x: 13, y: 13 };
+      applyLayoutStyles();
+      saveProject();
+    });
+  }
+
+  makeDraggable($('#settingsPanel'), $('#settingsHead'), 'settings');
+  makeDraggable($('#paramWindow'), $('#paramHead'), 'paramWindow');
+
+  const paramBody = $('#paramBody');
+  if (paramBody) {
+    paramBody.addEventListener('input', (e) => {
+      const row = e.target.closest('.slider-row');
+      if (!row) return;
+      const s = sliders.find((x) => x.name === row.dataset.name);
+      if (!s) return;
+      const act = e.target.dataset.act;
+      if (act === 'range') {
+        s.value = Number(e.target.value);
+        const value = row.querySelector('.slider-value');
+        if (value) value.value = sliderValueText(s.value);
+        syncSliderRowValue(s.name);
+        syncScope();
+        renderCanvas();
+      }
+    });
+    paramBody.addEventListener('change', (e) => {
+      const row = e.target.closest('.slider-row');
+      if (!row) return;
+      const s = sliders.find((x) => x.name === row.dataset.name);
+      if (!s) return;
+      const act = e.target.dataset.act;
+      if (act === 'range') {
+        s.value = Number(e.target.value);
+        syncScope();
+        renderCanvas();
+        commitState();
+        syncSliderRowValue(s.name);
+      } else if (act === 'value') {
+        let v = Number(e.target.value);
+        if (!Number.isFinite(v)) v = s.value;
+        s.value = clamp(v, s.min, s.max);
+        e.target.value = sliderValueText(s.value);
+        const range = row.querySelector('.slider-range');
+        if (range) range.value = s.value;
+        syncScope();
+        renderCanvas();
+        commitState();
+        syncSliderRowValue(s.name);
+      } else if (act === 'min' || act === 'max') {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v)) {
+          if (act === 'min') s.min = v;
+          else s.max = v;
+          if (s.min > s.max) { const t = s.min; s.min = s.max; s.max = t; }
+          s.value = clamp(s.value, s.min, s.max);
+          syncScope();
+          renderSliders();
+          renderParamBody();
+          renderCanvas();
+          commitState();
+        } else {
+          renderParamBody();
+        }
+      } else if (act === 'step') {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v > 0) {
+          s.step = clamp(v, 1e-6, 100);
+          renderSliders();
+          renderParamBody();
+          commitState();
+        } else {
+          e.target.value = s.step;
+        }
+      }
+    });
+  }
+}
+
+/* ---------- 项目操作 ---------- */
+function newProject() {
+  if ((objects.length || sliders.length || strokes.length) && !confirm('清空当前画布上的所有对象？')) return;
+  objects = [];
+  sliders = [];
+  strokes = [];
+  activeStroke = null;
+  previewObject = null;
+  projectFileHandle = null;
+  selectedId = null;
+  cancelEdit(false);
+  setToolMode('select');
+  closeParamWindow();
+  hideIntersectPopup();
+  view = { cx: 0, cy: 0, scaleX: 60, scaleY: 60, grid: true, axes: true };
+  syncScope();
+  syncSettingsControls();
+  commitState();
+  renderAll();
+  showToast('已新建画布');
+  mainInput.focus();
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportPNG() {
+  renderCanvas();
+  board.toBlob((blob) => {
+    if (blob) downloadBlob(blob, 'functiongo-plot.png');
+    else showToast('导出失败', true);
+  }, 'image/png');
+  showToast('已导出 PNG');
+}
+
+function exportJSON() {
+  const text = JSON.stringify(serializeProject(), null, 2);
+  downloadBlob(new Blob([text], { type: 'application/json' }), 'functiongo-project.json');
+  showToast('已导出工程文件');
+}
+
+/* ---------- 事件绑定 ---------- */
+objectList.addEventListener('click', (e) => {
+  const row = e.target.closest('.obj');
+  if (!row) return;
+  const id = Number(row.dataset.id);
+  const o = objects.find((x) => x.id === id);
+  if (!o) return;
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) {
+    if (!e.target.closest('.obj-style')) selectObject(id);
+    return;
+  }
+  const act = btn.dataset.act;
+  if (act === 'toggle') {
+    o.visible = !o.visible;
+    selectedId = id;
+    commitState();
+    renderAll();
+  } else if (act === 'delete') {
+    deleteObject(id);
+  } else if (act === 'edit') {
+    beginEdit(id);
+  } else if (act === 'color') {
+    o.color = btn.dataset.color;
+    commitState();
+    renderAll();
+  } else if (act === 'dash') {
+    o.dash = !o.dash;
+    commitState();
+    renderAll();
+  } else if (act === 'label') {
+    o.showLabel = !o.showLabel;
+    commitState();
+    renderAll();
+  }
+});
+
+objectList.addEventListener('input', (e) => {
+  const row = e.target.closest('.obj');
+  if (!row) return;
+  const o = objects.find((x) => x.id === Number(row.dataset.id));
+  if (!o) return;
+  const act = e.target.dataset.act;
+  if (act === 'colorpick') {
+    o.color = e.target.value;
+    const dot = row.querySelector('.obj-color');
+    const eq = row.querySelector('.eq');
+    if (dot) dot.style.background = o.color;
+    if (eq) eq.style.color = o.color;
+    renderCanvas();
+  } else if (act === 'widthrange') {
+    o.width = Number(e.target.value);
+    const label = row.querySelector('.width-row b');
+    if (label) label.textContent = Number(o.width).toFixed(1);
+    renderCanvas();
+  }
+});
+
+objectList.addEventListener('change', (e) => {
+  const row = e.target.closest('.obj');
+  if (!row) return;
+  const o = objects.find((x) => x.id === Number(row.dataset.id));
+  if (!o) return;
+  const act = e.target.dataset.act;
+  if (act === 'colorpick' || act === 'widthrange') {
+    commitState();
+    renderObjectList();
+  }
+});
+
+sliderList.addEventListener('input', (e) => {
+  const row = e.target.closest('.slider-row');
+  if (!row) return;
+  const s = sliders.find((x) => x.name === row.dataset.name);
+  if (!s) return;
+  if (e.target.dataset.act === 'range') {
+    s.value = Number(e.target.value);
+    const vi = row.querySelector('.slider-value');
+    if (vi) vi.value = sliderValueText(s.value);
+    syncScope();
+    renderCanvas();
+    syncParamWindowValues();
+  }
+});
+
+sliderList.addEventListener('change', (e) => {
+  const row = e.target.closest('.slider-row');
+  if (!row) return;
+  const s = sliders.find((x) => x.name === row.dataset.name);
+  if (!s) return;
+  const act = e.target.dataset.act;
+
+  if (act === 'range') {
+    s.value = Number(e.target.value);
+    syncScope();
+    renderCanvas();
+    commitState();
+    syncParamWindowValues();
+  } else if (act === 'value') {
+    let v = Number(e.target.value);
+    if (!Number.isFinite(v)) v = s.value;
+    s.value = clamp(v, s.min, s.max);
+    e.target.value = sliderValueText(s.value);
+    const range = row.querySelector('.slider-range');
+    if (range) range.value = s.value;
+    syncScope();
+    renderCanvas();
+    commitState();
+    syncParamWindowValues();
+  } else if (act === 'min' || act === 'max') {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v)) {
+      if (act === 'min') s.min = v;
+      else s.max = v;
+      if (s.min > s.max) {
+        const t = s.min; s.min = s.max; s.max = t;
+      }
+      s.value = clamp(s.value, s.min, s.max);
+      syncScope();
+      renderSliders();
+      renderParamBody();
+      renderCanvas();
+      commitState();
+    } else {
+      renderSliders();
+      renderParamBody();
+    }
+  } else if (act === 'step') {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v) && v > 0) {
+      s.step = clamp(v, 1e-6, 100);
+      renderSliders();
+      renderParamBody();
+      commitState();
+    } else {
+      e.target.value = s.step;
+    }
+  }
+});
+
+sliderList.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act="delete"]');
+  if (!btn) return;
+  const row = btn.closest('.slider-row');
+  if (!row) return;
+  const name = row.dataset.name;
+  if (objects.some((o) => (o.params || []).includes(name))) {
+    showToast('参数 ' + name + ' 正被使用，无法删除', true);
+    return;
+  }
+  sliders = sliders.filter((s) => s.name !== name);
+  syncScope();
+  commitState();
+  renderAll();
+  showToast('已删除参数 ' + name);
+});
+
+mainInput.addEventListener('input', schedulePreview);
+
+mainInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitInput();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (editingId) cancelEdit(false);
+    else { mainInput.value = ''; setMessage(''); }
+  }
+});
+
+submitBtn.addEventListener('click', submitInput);
+
+document.addEventListener('keydown', (e) => {
+  const inField = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+  const typing = e.target === mainInput && mainInput.value.length > 0;
+  const mod = e.ctrlKey || e.metaKey;
+  const key = (e.key || '').toLowerCase();
+  if (mod && key === 's') {
+    e.preventDefault();
+    saveProjectFile();
+  } else if (mod && key === 'z' && !e.shiftKey) {
+    if (!typing) { e.preventDefault(); undo(); }
+  } else if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) {
+    if (!typing) { e.preventDefault(); redo(); }
+  } else if (e.key === 'Escape') {
+    if (editingId) { cancelEdit(false); return; }
+    if (currentIntersection) { hideIntersectPopup(); return; }
+    if (paramWinId != null) { closeParamWindow(); return; }
+    const settingsPanel = $('#settingsPanel');
+    if (settingsPanel && !settingsPanel.classList.contains('hidden')) {
+      toggleSettingsPanel(false);
+      return;
+    }
+    if (toolMode !== 'select') { setToolMode('select'); return; }
+    if (selectedId != null) {
+      selectedId = null;
+      renderObjectList();
+      renderCanvas();
+    }
+  } else if (e.key === 'Delete' && !inField) {
+    if (selectedId != null) {
+      e.preventDefault();
+      deleteObject(selectedId);
+    }
+  }
+});
+
+/* ---------- 批注工具 ---------- */
+function syncPenPanel() {
+  const c = $('#penColor');
+  const w = $('#penWidth');
+  const o = $('#penOpacity');
+  if (c) c.value = pen.color;
+  if (w) w.value = pen.width;
+  if (o) o.value = pen.opacity;
+  const ct = $('#penColorText');
+  const wt = $('#penWidthText');
+  const ot = $('#penOpacityText');
+  if (ct) ct.textContent = pen.color;
+  if (wt) wt.textContent = Number(pen.width).toFixed(1).replace(/\.0$/, '');
+  if (ot) ot.textContent = Number(pen.opacity).toFixed(2).replace(/0$/, '');
+}
+
+function positionClearPanel() {
+  const panel = $('#clearPanel');
+  const btn = $('#eraserBtn');
+  if (!panel || !btn || !stage || panel.classList.contains('hidden')) return;
+  const br = btn.getBoundingClientRect();
+  const sr = stage.getBoundingClientRect();
+  const pw = panel.offsetWidth || 236;
+  const ph = panel.offsetHeight || 100;
+  let left = br.left - sr.left + br.width / 2 - pw / 2;
+  let top = br.bottom - sr.top + 8;
+  if (top + ph > sr.height - 8) top = br.top - sr.top - ph - 8;
+  left = clamp(left, 8, Math.max(8, sr.width - pw - 8));
+  top = clamp(top, 8, Math.max(8, sr.height - ph - 8));
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+}
+
+function syncToolButtons() {
+  const penBtn = $('#penBtn');
+  const eraserBtn = $('#eraserBtn');
+  const panBtn = $('#toolPan');
+  if (penBtn) penBtn.classList.toggle('active', toolMode === 'pen');
+  if (eraserBtn) eraserBtn.classList.toggle('active', toolMode === 'eraser');
+  if (panBtn) panBtn.classList.toggle('active', toolMode === 'select');
+}
+
+function setToolMode(mode) {
+  if (!['select', 'pen', 'eraser'].includes(mode)) mode = 'select';
+  if (activeStroke) finishPen(true);
+  toolMode = mode;
+  if (board) {
+    board.classList.toggle('mode-pen', mode === 'pen');
+    board.classList.toggle('mode-eraser', mode === 'eraser');
+  }
+  const penPanel = $('#penPanel');
+  const clearPanel = $('#clearPanel');
+  if (penPanel) penPanel.classList.toggle('hidden', mode !== 'pen');
+  if (clearPanel) clearPanel.classList.toggle('hidden', mode !== 'eraser');
+  if (mode === 'pen') {
+    syncPenPanel();
+    if (penPanel && stage) {
+      const tr = $('.toolbar').getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      penPanel.style.left = clamp(tr.left - sr.left, 8, Math.max(8, sr.width - 236 - 8)) + 'px';
+      penPanel.style.top = clamp(tr.bottom - sr.top + 8, 8, Math.max(8, sr.height - 160)) + 'px';
+    }
+  }
+  if (mode === 'eraser') {
+    const cr = $('#clearRange');
+    if (cr) cr.value = 0;
+    positionClearPanel();
+  }
+  syncToolButtons();
+  hideHoverTip();
+  hideIntersectPopup();
+  renderCanvas();
+}
+
+function clearStrokes() {
+  strokes = [];
+  activeStroke = null;
+  const cr = $('#clearRange');
+  if (cr) cr.value = 0;
+  renderCanvas();
+  commitState();
+  showToast('已清空全部笔迹');
+}
+
+function eraseStrokesAt(px, py) {
+  const R = 12;
+  let changed = false;
+  const next = [];
+  for (const s of strokes) {
+    let seg = [];
+    const flush = () => {
+      if (seg.length >= 2) next.push({ color: s.color, width: s.width, opacity: s.opacity, points: seg });
+      else if (seg.length === 1) changed = true;
+      seg = [];
+    };
+    for (const p of s.points) {
+      const d = Math.hypot(screenX(p.x) - px, screenY(p.y) - py);
+      if (d <= R) {
+        changed = true;
+        flush();
+      } else {
+        seg.push(p);
+      }
+    }
+    flush();
+  }
+  if (changed) strokes = next;
+  return changed;
+}
+
+/* ---------- 画布交互 ---------- */
+let drag = null;
+const activePointers = new Map();
+let pinch = null;
+
+function appendPenPoint(px, py) {
+  if (!activeStroke) return;
+  const last = activeStroke.points[activeStroke.points.length - 1];
+  if (last && Math.hypot(screenX(last.x) - px, screenY(last.y) - py) < 1.2) return;
+  activeStroke.points.push({ x: worldX(px), y: worldY(py) });
+  renderCanvas();
+}
+
+function finishPen(commit) {
+  if (!activeStroke) return;
+  const s = activeStroke;
+  activeStroke = null;
+  if (s.points.length >= 2) {
+    strokes.push(s);
+    if (commit) commitState();
+  }
+  renderCanvas();
+}
+
+board.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  try { board.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const rect = board.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+
+  if (activePointers.size === 2) {
+    if (activeStroke) finishPen(true);
+    drag = null;
+    board.classList.remove('dragging');
+    const pts = Array.from(activePointers.values());
+    pinch = {
+      dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      x: (pts[0].x + pts[1].x) / 2 - rect.left,
+      y: (pts[0].y + pts[1].y) / 2 - rect.top
+    };
+    hideHoverTip();
+    return;
+  }
+  if (activePointers.size > 2) return;
+
+  if (toolMode === 'pen') {
+    activeStroke = {
+      color: pen.color,
+      width: pen.width,
+      opacity: pen.opacity,
+      points: [{ x: worldX(px), y: worldY(py) }]
+    };
+    drag = { id: e.pointerId, mode: 'pen' };
+    renderCanvas();
+  } else if (toolMode === 'eraser') {
+    eraserChanged = eraseStrokesAt(px, py);
+    if (eraserChanged) renderCanvas();
+    drag = { id: e.pointerId, mode: 'eraser' };
+  } else {
+    drag = { id: e.pointerId, mode: 'pan', x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+    board.classList.add('dragging');
+  }
+});
+
+board.addEventListener('pointermove', (e) => {
+  const rect = board.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pinch && activePointers.size >= 2) {
+    const pts = Array.from(activePointers.values()).slice(0, 2);
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const mx = (pts[0].x + pts[1].x) / 2 - rect.left;
+    const my = (pts[0].y + pts[1].y) / 2 - rect.top;
+    if (pinch.dist > 0) {
+      const ratio = dist / pinch.dist;
+      if (Math.abs(ratio - 1) > 0.001) zoomAt(mx, my, ratio, ratio);
+    }
+    pinch.dist = dist;
+    pinch.x = mx;
+    pinch.y = my;
+    return;
+  }
+
+  if (drag && drag.id === e.pointerId) {
+    if (drag.mode === 'pen') {
+      appendPenPoint(px, py);
+      return;
+    }
+    if (drag.mode === 'eraser') {
+      if (eraseStrokesAt(px, py)) renderCanvas();
+      return;
+    }
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 3) drag.moved = true;
+    if (drag.moved) {
+      view.cx -= dx / view.scaleX;
+      view.cy += dy / view.scaleY;
+      hideHoverTip();
+      renderCanvas();
+    }
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+  }
+
+  if (px >= 0 && py >= 0 && px <= canvasWidth && py <= canvasHeight) {
+    const pill = $('#coordPill');
+    if (pill) {
+      pill.classList.remove('hidden');
+      pill.textContent = 'x = ' + formatNum(worldX(px)) + '　y = ' + formatNum(worldY(py));
+    }
+    if (toolMode === 'select' && (!drag || !drag.moved)) {
+      if (hoverRaf) cancelAnimationFrame(hoverRaf);
+      hoverRaf = requestAnimationFrame(() => {
+        hoverRaf = 0;
+        const hit = nearestOnCanvas(px, py, 14);
+        if (hit) showHoverTip(hit, px, py);
+        else hideHoverTip();
+      });
+    } else {
+      hideHoverTip();
+    }
+  } else {
+    const pill = $('#coordPill');
+    if (pill) pill.classList.add('hidden');
+    hideHoverTip();
+  }
+});
+
+board.addEventListener('pointerup', (e) => {
+  activePointers.delete(e.pointerId);
+  try { board.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  if (pinch) {
+    if (activePointers.size < 2) pinch = null;
+    if (drag && drag.id === e.pointerId) drag = null;
+    return;
+  }
+  if (!drag || drag.id !== e.pointerId) return;
+  const d = drag;
+  drag = null;
+  board.classList.remove('dragging');
+  if (d.mode === 'pen') {
+    finishPen(true);
+    return;
+  }
+  if (d.mode === 'eraser') {
+    if (eraserChanged) {
+      eraserChanged = false;
+      commitState();
+    }
+    renderCanvas();
+    return;
+  }
+  if (!d.moved) {
+    const rect = board.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    const inter = findIntersectionAt(px, py);
+    if (inter) {
+      hideHoverTip();
+      showIntersectPopup(inter);
+      return;
+    }
+
+    for (let i = objects.length - 1; i >= 0; i--) {
+      const o = objects[i];
+      if (o.kind !== 'point' || !o.visible) continue;
+      if (Math.hypot(screenX(o.x) - px, screenY(o.y) - py) <= 13) {
+        selectObject(o.id);
+        hideIntersectPopup();
+        return;
+      }
+    }
+
+    const hit = nearestOnCanvas(px, py, 12);
+    if (hit) {
+      hideHoverTip();
+      selectObject(hit.object.id);
+      openParamWindow(hit.object.id, px, py);
+      hideIntersectPopup();
+      return;
+    }
+
+    if (selectedId != null) {
+      selectedId = null;
+      renderObjectList();
+      renderCanvas();
+    }
+    closeParamWindow();
+    hideIntersectPopup();
+  }
+  saveProject();
+});
+
+board.addEventListener('pointercancel', (e) => {
+  activePointers.delete(e.pointerId);
+  if (pinch && activePointers.size < 2) pinch = null;
+  if (pinch) return;
+  if (drag && drag.id === e.pointerId) {
+    if (drag.mode === 'pen') finishPen(true);
+    else if (drag.mode === 'eraser' && eraserChanged) {
+      eraserChanged = false;
+      commitState();
+    }
+    drag = null;
+  }
+  board.classList.remove('dragging');
+});
+
+board.addEventListener('lostpointercapture', (e) => {
+  activePointers.delete(e.pointerId);
+  if (pinch && activePointers.size < 2) pinch = null;
+  if (drag && drag.id === e.pointerId) drag = null;
+});
+
+board.addEventListener('pointerleave', () => {
+  if (!drag && activePointers.size === 0) {
+    const pill = $('#coordPill');
+    if (pill) pill.classList.add('hidden');
+    hideHoverTip();
+  }
+});
+
+board.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = board.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  const factor = clamp(Math.exp(-e.deltaY * 0.0018), 0.75, 1.35);
+  const fx = (e.altKey && !e.shiftKey) ? 1 : factor;
+  const fy = (e.shiftKey && !e.altKey) ? 1 : factor;
+  hideHoverTip();
+  zoomAt(px, py, fx, fy);
+}, { passive: false });
+
+/* ---------- 工具栏与顶栏 ---------- */
+$('#zoomInBtn').addEventListener('click', () => zoomAt(canvasWidth / 2, canvasHeight / 2, 1.25));
+$('#zoomOutBtn').addEventListener('click', () => zoomAt(canvasWidth / 2, canvasHeight / 2, 1 / 1.25));
+$('#resetViewBtn').addEventListener('click', resetView);
+
+$('#toolPan').addEventListener('click', () => setToolMode('select'));
+$('#penBtn').addEventListener('click', () => setToolMode(toolMode === 'pen' ? 'select' : 'pen'));
+$('#eraserBtn').addEventListener('click', () => setToolMode(toolMode === 'eraser' ? 'select' : 'eraser'));
+$('#penClose').addEventListener('click', () => setToolMode('select'));
+
+$('#penColor').addEventListener('input', (e) => {
+  pen.color = e.target.value;
+  syncPenPanel();
+  saveProject();
+});
+$('#penWidth').addEventListener('input', (e) => {
+  pen.width = clamp(Number(e.target.value) || 3, 1, 20);
+  syncPenPanel();
+  saveProject();
+});
+$('#penOpacity').addEventListener('input', (e) => {
+  pen.opacity = clamp(Number(e.target.value) || 0.9, 0.1, 1);
+  syncPenPanel();
+  saveProject();
+});
+$('#clearRange').addEventListener('input', (e) => {
+  if (Number(e.target.value) >= 100) clearStrokes();
+});
+window.addEventListener('resize', () => {
+  if (toolMode === 'eraser') positionClearPanel();
+});
+
+$('#gridBtn').addEventListener('click', () => {
+  view.grid = !view.grid;
+  syncToolbar();
+  renderCanvas();
+  saveProject();
+});
+
+$('#axesBtn').addEventListener('click', () => {
+  view.axes = !view.axes;
+  syncToolbar();
+  renderCanvas();
+  saveProject();
+});
+
+$('#undoBtn').addEventListener('click', undo);
+$('#redoBtn').addEventListener('click', redo);
+$('#newBtn').addEventListener('click', newProject);
+$('#importBtn').addEventListener('click', () => importFile.click());
+
+$('#settingsBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleSettingsPanel();
+});
+$('#settingsClose').addEventListener('click', () => toggleSettingsPanel(false));
+$('#intersectClose').addEventListener('click', hideIntersectPopup);
+$('#paramClose').addEventListener('click', closeParamWindow);
+
+$('#precisionRange').addEventListener('input', (e) => setPrecision(e.target.value));
+$('#precisionNum').addEventListener('change', (e) => setPrecision(e.target.value));
+
+function bindScaleControl(rangeSel, numSel, axis) {
+  const range = $(rangeSel);
+  const num = $(numSel);
+  if (range) {
+    range.addEventListener('input', () => {
+      view[axis] = clamp(Number(range.value) || 60, 4, 900);
+      syncSettingsControls();
+      renderCanvas();
+    });
+    range.addEventListener('change', () => {
+      view[axis] = clamp(Number(range.value) || 60, 4, 900);
+      syncSettingsControls();
+      renderCanvas();
+      saveProject();
+    });
+  }
+  if (num) {
+    num.addEventListener('change', () => {
+      view[axis] = clamp(Number(num.value) || 60, 4, 900);
+      syncSettingsControls();
+      renderCanvas();
+      saveProject();
+    });
+  }
+}
+bindScaleControl('#scaleXRange', '#scaleXNum', 'scaleX');
+bindScaleControl('#scaleYRange', '#scaleYNum', 'scaleY');
+
+$('#exportBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('#exportMenu').classList.toggle('open');
+});
+document.addEventListener('click', () => $('#exportMenu').classList.remove('open'));
+$$('#exportMenu [data-export]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    $('#exportMenu').classList.remove('open');
+    if (btn.dataset.export === 'png') exportPNG();
+    else if (btn.dataset.export === 'save') saveProjectFile();
+    else exportJSON();
+  });
+});
+
+importFile.addEventListener('change', async () => {
+  const file = importFile.files && importFile.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.objects)) throw new Error('文件格式不正确');
+    applyProject(data);
+    projectFileHandle = null;
+    commitState();
+    renderAll();
+    showToast('已导入工程');
+  } catch (err) {
+    showToast('导入失败：' + (err.message || '文件无法读取'), true);
+  }
+  importFile.value = '';
+});
+
+/* ---------- 启动 ---------- */
+function init() {
+  resizeCanvas();
+  let restored = false;
+  try { restored = loadProject(); } catch (e) { console.warn(e); }
+  if (!restored) {
+    view = { cx: 0, cy: 0, scaleX: 60, scaleY: 60, grid: true, axes: true };
+    applyLayoutStyles();
+    syncSettingsControls();
+    renderAll();
+  }
+  initLayoutInteractions();
+  setToolMode('select');
+  syncPenPanel();
+  resetHistory();
+  syncToolbar();
+  updateEmptyState();
+  markIntersectionsDirty();
+  mainInput.focus();
+}
+
+new ResizeObserver(() => resizeCanvas()).observe(stage);
+window.addEventListener('resize', resizeCanvas);
+
+init();
+
+
+
+</script>
+</body>
+</html>
